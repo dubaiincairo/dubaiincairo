@@ -46,7 +46,7 @@ const AboutSection = () => {
           </h2>
           <AnimatedUnderline align="left" className="mb-5" />
           <RichText
-            html={get("about_body", "Founded in 2021, Dubai in Cairo is a Cairo-based digital marketing and eBusiness solutions agency.")}
+            html={get("about_body", "Dubai in Cairo is a Cairo-based digital marketing and eBusiness solutions agency.")}
             className="text-muted-foreground text-base md:text-lg leading-relaxed"
           />
         </motion.div>

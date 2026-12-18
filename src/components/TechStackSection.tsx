@@ -87,7 +87,7 @@ const TechStackSection = () => {
             {get("tech_subtitle", "Our Tech Stack")}
           </span>
           <h2 className="text-4xl md:text-5xl font-display font-bold">
-            {get("tech_headline", "Integrated Solutions. Proven Tools.")}
+            {get("tech_headline", "AI-Integrated Solutions. Proven Tools.")}
           </h2>
           <AnimatedUnderline />
           <RichText

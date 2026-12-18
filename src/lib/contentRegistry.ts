@@ -10,7 +10,7 @@ export interface ContentField {
 
 export const sectionOrder = [
   "nav", "hero", "stats", "about", "edges", "values", "services",
-  "founder", "clients", "tech", "legal", "contact", "footer", "seo",
+  "founder", "clients", "tech", "legal", "contact", "google", "odoo", "zoho", "footer", "seo",
 ];
 
 export const sectionLabels: Record<string, string> = {
@@ -26,6 +26,9 @@ export const sectionLabels: Record<string, string> = {
   tech: "Tech Stack",
   legal: "Legal & Registration",
   contact: "Contact Section",
+  google: "Google Business",
+  odoo: "Odoo Partner Page",
+  zoho: "Zoho Partner Page",
   footer: "Footer",
   seo: "SEO & Sitelinks Metadata",
 };
@@ -54,20 +57,20 @@ export const contentRegistry: ContentField[] = [
   { section: "stats", key: "stat_projects_label", label: "Stat 1 Label", defaultValue: "Successful Projects" },
   { section: "stats", key: "stat_clients", label: "Stat 2 Value", defaultValue: "36+" },
   { section: "stats", key: "stat_clients_label", label: "Stat 2 Label", defaultValue: "Clients Served" },
-  { section: "stats", key: "stat_years", label: "Stat 3 Value", defaultValue: "4+" },
-  { section: "stats", key: "stat_years_label", label: "Stat 3 Label", defaultValue: "Years of Growth" },
+  { section: "stats", key: "stat_years", label: "Stat 3 Value", defaultValue: "10K+" },
+  { section: "stats", key: "stat_years_label", label: "Stat 3 Label", defaultValue: "Leads Generated" },
   { section: "stats", key: "stat_digital", label: "Stat 4 Value", defaultValue: "100%" },
   { section: "stats", key: "stat_digital_label", label: "Stat 4 Label", defaultValue: "Digital Operation" },
 
   // ── About ──
   { section: "about", key: "about_subtitle", label: "Section Subtitle", defaultValue: "Who We Are" },
   { section: "about", key: "about_headline", label: "Section Headline", defaultValue: "A Digital Agency Built on Science, Not Guesswork" },
-  { section: "about", key: "about_body", label: "Body Paragraph 1", defaultValue: "Since March 2021, Dubai'nCairo has been helping brands grow online through data-driven marketing and eBusiness solutions." },
+  { section: "about", key: "about_body", label: "Body Paragraph 1", defaultValue: "Dubai'nCairo helps brands grow online through data-driven marketing and eBusiness solutions." },
   { section: "about", key: "about_body_2", label: "Body Paragraph 2", defaultValue: "We are 100% digital by design. No physical overhead. No wasted time. Just a focused, talented team — available to you from anywhere." },
 
   // ── Edges ──
   { section: "edges", key: "edges_subtitle", label: "Section Subtitle", defaultValue: "Why We're Different" },
-  { section: "edges", key: "edges_headline", label: "Section Headline", defaultValue: "A Smarter Way to Grow Your Business Online" },
+  { section: "edges", key: "edges_headline", label: "Section Headline", defaultValue: "An AI-First Way to Grow Your Business Online" },
   ...Array.from({ length: 6 }, (_, i) => [
     { section: "edges", key: `edge_${i+1}_title`, label: `Card ${i+1} Title`, defaultValue: `Edge ${i+1}` },
     { section: "edges", key: `edge_${i+1}_desc`, label: `Card ${i+1} Description`, defaultValue: "" },
@@ -83,7 +86,7 @@ export const contentRegistry: ContentField[] = [
 
   // ── Services ──
   { section: "services", key: "services_subtitle", label: "Section Subtitle", defaultValue: "Our Studios" },
-  { section: "services", key: "services_headline", label: "Section Headline", defaultValue: "Six Specialized Studios. One Unified Vision." },
+  { section: "services", key: "services_headline", label: "Section Headline", defaultValue: "Six Specialized Studios. One AI-Driven Methodology." },
   ...Array.from({ length: 6 }, (_, i) => [
     { section: "services", key: `service_${i+1}_title`, label: `Studio ${i+1} Title`, defaultValue: `Service ${i+1}` },
     { section: "services", key: `service_${i+1}_desc`, label: `Studio ${i+1} Description`, defaultValue: "" },
@@ -107,7 +110,7 @@ export const contentRegistry: ContentField[] = [
 
   // ── Tech ──
   { section: "tech", key: "tech_subtitle", label: "Section Subtitle", defaultValue: "Our Tech Stack" },
-  { section: "tech", key: "tech_headline", label: "Section Headline", defaultValue: "Integrated Solutions. Proven Tools." },
+  { section: "tech", key: "tech_headline", label: "Section Headline", defaultValue: "AI-Integrated Solutions. Proven Tools." },
   ...Array.from({ length: 6 }, (_, i) => [
     { section: "tech", key: `tech_${i+1}_label`, label: `Category ${i+1} Label`, defaultValue: `Category ${i+1}` },
     { section: "tech", key: `tech_${i+1}_tools`, label: `Category ${i+1} Tools (comma-separated)`, defaultValue: "" },
@@ -130,7 +133,7 @@ export const contentRegistry: ContentField[] = [
   // ── Contact ──
   { section: "contact", key: "contact_subtitle", label: "Section Subtitle", defaultValue: "Get Started" },
   { section: "contact", key: "contact_headline", label: "Contact Headline", defaultValue: "Ready to Grow? Let's Build Something Real." },
-  { section: "contact", key: "contact_subtext", label: "Contact Subtext", defaultValue: "We're committed to delivering the best digital marketing and eCommerce services." },
+  { section: "contact", key: "contact_subtext", label: "Contact Subtext", defaultValue: "We're committed to delivering the best AI-driven digital marketing and eCommerce services." },
   { section: "contact", key: "contact_name_label", label: "Name Field Label", defaultValue: "Name *" },
   { section: "contact", key: "contact_name_placeholder", label: "Name Placeholder", defaultValue: "Your name" },
   { section: "contact", key: "contact_email_label", label: "Email Field Label", defaultValue: "Email *" },
@@ -171,4 +174,50 @@ export const contentRegistry: ContentField[] = [
   { section: "seo", key: "seo_global_og_image", label: "Global: Default OG Image URL", defaultValue: "https://dubaiincairo.com/og-image.jpg" },
   { section: "seo", key: "seo_ga4_id", label: "Analytics: Google Analytics 4 ID", defaultValue: "" },
   { section: "seo", key: "seo_gsc_verification", label: "Analytics: Google Search Console Verification", defaultValue: "" },
+
+  // ── Contact (moved from Sanity) ──
+  { section: "contact", key: "contact_service_label", label: "Service Label", defaultValue: "Service of interest" },
+  { section: "contact", key: "contact_trust_1", label: "Trust 1", defaultValue: "Response within 24 hours" },
+  { section: "contact", key: "contact_trust_2", label: "Trust 2", defaultValue: "Free consultation call" },
+
+  // ── Founder (moved from Sanity) ──
+  { section: "founder", key: "founder_cta_label", label: "Cta Label", defaultValue: "Reserve a Consultation" },
+  { section: "founder", key: "founder_name", label: "Name", defaultValue: "Abdalla Hassan Elfouly" },
+
+  // ── Google (moved from Sanity) ──
+  { section: "google", key: "google_biz_category", label: "Biz Category", defaultValue: "Digital Marketing Agency" },
+  { section: "google", key: "google_biz_name", label: "Biz Name", defaultValue: "Dubai in Cairo" },
+  { section: "google", key: "google_cta", label: "Cta", defaultValue: "View on Google Maps" },
+  { section: "google", key: "google_rating", label: "Rating", defaultValue: "5.0" },
+
+  // ── Odoo (moved from Sanity) ──
+  { section: "odoo", key: "odoo_cta_body", label: "Cta Body", defaultValue: "Let's connect your Odoo environment to your actual business workflows. Our implementation team handles setup, migration, and training end to end." },
+  { section: "odoo", key: "odoo_cta_btn", label: "Cta Btn", defaultValue: "Get in Touch" },
+  { section: "odoo", key: "odoo_hero_body_1", label: "Hero Body 1", defaultValue: "We are now a verified Odoo partner, enabling our clients to operate within a fully integrated, closed-loop ecosystem that connects eCommerce, digital marketing, and backend operations. We believe that impactful marketing cannot exist in isolation — real, scalable results require a robust ERP system that digitally manages and synchronizes all operational processes." },
+  { section: "odoo", key: "odoo_hero_body_2", label: "Hero Body 2", defaultValue: "As an Odoo partner, we bridge the gap between powerful technology and effective marketing. We don't just implement software; we architect complete business systems." },
+  { section: "odoo", key: "odoo_suite_1_title", label: "Suite 1 Title", defaultValue: "Sales & CRM" },
+  { section: "odoo", key: "odoo_suite_2_title", label: "Suite 2 Title", defaultValue: "Marketing Automation" },
+  { section: "odoo", key: "odoo_suite_3_title", label: "Suite 3 Title", defaultValue: "eCommerce" },
+  { section: "odoo", key: "odoo_suite_4_title", label: "Suite 4 Title", defaultValue: "Inventory & Logistics" },
+  { section: "odoo", key: "odoo_suite_5_title", label: "Suite 5 Title", defaultValue: "Accounting & Finance" },
+  { section: "odoo", key: "odoo_suite_6_title", label: "Suite 6 Title", defaultValue: "HR & Payroll" },
+  { section: "odoo", key: "odoo_suite_7_title", label: "Suite 7 Title", defaultValue: "Project Management" },
+  { section: "odoo", key: "odoo_suite_8_title", label: "Suite 8 Title", defaultValue: "Manufacturing" },
+  { section: "odoo", key: "odoo_suite_9_title", label: "Suite 9 Title", defaultValue: "Point of Sale" },
+
+  // ── Seo (moved from Sanity) ──
+  { section: "seo", key: "seo_yanolja_description", label: "Yanolja Description", defaultValue: "Dubai in Cairo and Yanolja Cloud — hospitality tech and digital marketing for hotels and tourism brands." },
+  { section: "seo", key: "seo_yanolja_title", label: "Yanolja Title", defaultValue: "Yanolja Cloud Partnership | Dubai in Cairo" },
+  { section: "seo", key: "seo_zoho_description", label: "Zoho Description", defaultValue: "Dubai in Cairo is a Zoho partner. CRM, marketing automation, and business intelligence for growth-focused brands." },
+  { section: "seo", key: "seo_zoho_title", label: "Zoho Title", defaultValue: "Zoho Partnership | Dubai in Cairo" },
+
+  // ── Zoho (moved from Sanity) ──
+  { section: "zoho", key: "zoho_cta_body", label: "Cta Body", defaultValue: "Let's connect your Zoho environment to your actual business workflows. Our enablement team handles implementation, integration, and team training end to end." },
+  { section: "zoho", key: "zoho_cta_btn", label: "Cta Btn", defaultValue: "Get in Touch" },
+  { section: "zoho", key: "zoho_suite_1_title", label: "Suite 1 Title", defaultValue: "Zoho CRM" },
+  { section: "zoho", key: "zoho_suite_2_title", label: "Suite 2 Title", defaultValue: "Zoho Campaigns" },
+  { section: "zoho", key: "zoho_suite_3_title", label: "Suite 3 Title", defaultValue: "Zoho Analytics" },
+  { section: "zoho", key: "zoho_suite_4_title", label: "Suite 4 Title", defaultValue: "Zoho Desk" },
+  { section: "zoho", key: "zoho_suite_5_title", label: "Suite 5 Title", defaultValue: "Zoho Projects" },
+  { section: "zoho", key: "zoho_suite_6_title", label: "Suite 6 Title", defaultValue: "Zoho One" },
 ];

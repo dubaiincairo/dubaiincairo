@@ -38,7 +38,7 @@ const TechStackTeaser = () => {
                 {get("tech_subtitle", "Our Tech Stack")}
               </span>
               <h2 className="font-display font-bold text-xl md:text-2xl text-foreground mb-1">
-                {get("tech_headline", "Integrated Solutions. Proven Tools.")}
+                {get("tech_headline", "AI-Integrated Solutions. Proven Tools.")}
               </h2>
               <RichText
                 html={get("tech_teaser_desc", "41 industry-leading tools across 3 intelligent layers — purpose-built to drive growth, operations, and innovation.")}

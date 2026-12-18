@@ -31,7 +31,7 @@ const WhyDifferentSection = () => {
       title: get("edge_2_title", "Elite Global Expertise"),
       desc: get(
         "edge_2_desc",
-        "Our unique model connects you with a vetted network of more than 80 project-based specialists across the digital marketing and eCommerce fields. This flexible structure allows us to maintain expert-level quality while keeping costs lean, offering you high-tier talent without the traditional agency overhead.",
+        "Our unique model connects you with a vetted network of more than 80 project-based specialists across the digital marketing and eCommerce fields. Every specialist works inside our AI-driven workflow, so we maintain expert-level quality while keeping costs lean, offering you high-tier talent without the traditional agency overhead.",
       ),
     },
     {
@@ -39,7 +39,7 @@ const WhyDifferentSection = () => {
       title: get("edge_3_title", "Performance-Based Value"),
       desc: get(
         "edge_3_desc",
-        "We believe in complete transparency, from our competitive pricing to our data-backed reporting. Every initiative is tied to clear KPIs and actionable insights, passing significant operational savings directly to you while ensuring you know exactly how your investment is driving growth.",
+        "We believe in complete transparency, from our competitive pricing to our AI-assisted, data-backed reporting. Every initiative is tied to clear KPIs and actionable insights, passing significant operational savings directly to you while ensuring you know exactly how your investment is driving growth.",
       ),
     },
   ];
@@ -60,7 +60,7 @@ const WhyDifferentSection = () => {
             {get("edges_subtitle", "Why We're Different")}
           </span>
           <h2 className="text-3xl md:text-5xl font-display font-bold whitespace-pre-line">
-            {get("edges_headline", "A Smarter Way to Grow Your Business Online")}
+            {get("edges_headline", "An AI-First Way to Grow Your Business Online")}
           </h2>
           <AnimatedUnderline />
         </motion.div>

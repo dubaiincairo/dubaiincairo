@@ -29,7 +29,7 @@ const ServicesSection = () => {
             {get("services_subtitle", "Our Studios")}
           </span>
           <h2 className="text-4xl md:text-5xl font-display font-bold whitespace-pre-line">
-            {get("services_headline", "Six Specialized Studios. One Unified Vision.")}
+            {get("services_headline", "Six Specialized Studios. One AI-Driven Methodology.")}
           </h2>
           <AnimatedUnderline />
         </motion.div>

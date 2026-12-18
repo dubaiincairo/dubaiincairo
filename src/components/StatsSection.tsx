@@ -9,7 +9,7 @@ const StatsSection = () => {
   const stats = [
     { value: get("stat_projects", "216"), label: get("stat_projects_label", "Successful Projects") },
     { value: get("stat_clients", "36+"), label: get("stat_clients_label", "Clients Served") },
-    { value: get("stat_years", "4+"), label: get("stat_years_label", "Years of Growth") },
+    { value: get("stat_years", "10K+"), label: get("stat_years_label", "Leads Generated") },
     { value: get("stat_digital", "100%"), label: get("stat_digital_label", "Digital Operation") },
   ];
 
