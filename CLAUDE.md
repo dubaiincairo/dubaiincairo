@@ -38,46 +38,26 @@ conflicts locally before pushing.
    or tells Claude "merge it" and Claude does steps 1–4 above.
 3. Vercel rebuilds `main` → production updates in ~1–2 min.
 
-## CMS / Sanity + Supabase
+## CMS / Supabase
 
-`useSiteContent` merges two sources into one flat key-value map:
+`useSiteContent` reads one flat key-value map from the Supabase `site_content`
+table. Editors change it via `/admin`; Supabase realtime surfaces edits in
+~2 seconds without a refresh. An empty string collapses to the code-level
+fallback in `get(key, fallback)`.
 
-1. **Sanity** (primary, going forward) — Studio source in `/studio`, hosted at
-   `dubaiincairo.sanity.studio`. One singleton document per page-section
-   (`hero`, `about`, `services`, `founder`, `odoo`, `yanolja`, `zoho`, …).
-   Field names in the schema are the **exact snake_case keys** from
-   `src/lib/contentRegistry.ts`. Real-time listen surfaces edits in ~2 seconds
-   without a refresh.
-2. **Supabase `site_content`** (fallback) — legacy, still edited via `/admin`.
-   Read-only fallback for any key Sanity doesn't yet have.
-
-Sanity wins on overlap. Empty strings in either source still collapse to the
-code-level fallback in `get(key, fallback)`.
+Sanity was removed in December 2026: every key the site displayed from it was
+copied into `site_content`. Do not reintroduce it.
 
 ### Adding a new editable key
 
-1. Add the entry to `src/lib/contentRegistry.ts` (single source of truth — used
-   both at runtime for fallbacks and by the Studio to render form fields).
-2. From `studio/`: `npx sanity schema deploy && npx sanity deploy`.
-3. Editors fill it in via Sanity Studio.
+1. Add the entry to `src/lib/contentRegistry.ts` (single source of truth for
+   the fields `/admin` renders).
+2. Editors fill it in via `/admin`.
 
-### Things to know about the Sanity setup
+### Content rules from the owner
 
-- The Sanity Studio lives in `/studio` with its own `package.json`. Do **not**
-  install `sanity` or `@sanity/vision` in the root — that would bloat the SPA
-  bundle by ~5MB.
-- Section singletons currently have **random UUIDs** for `_id` (an MCP
-  bootstrap artefact). The desk structure resolves them by `_type` via
-  `S.documentTypeListItem`, so this is transparent to editors and to the
-  runtime hook.
-- Re-seeding from Supabase is a one-shot via `npm run migrate:cms`
-  (needs `SANITY_WRITE_TOKEN`). It deduplicates by `_type`, so re-runs replace
-  rather than multiply.
-- Future content edits via Studio → Publish are picked up live by the SPA
-  through `sanity.listen()` — no rebuild required.
-- Schema changes require `npx sanity schema deploy && npx sanity deploy` from
-  `/studio`. Don't use Sanity MCP's `deploy_schema` once the local Studio is
-  the source of truth.
+- Never mention the company's founding date, start year, or age anywhere on
+  the site (copy, FAQ, structured data, stats).
 
 ## Stack quick reference
 

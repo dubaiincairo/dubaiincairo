@@ -28,8 +28,8 @@ const CATEGORIES = [
     Icon: Building2,
     questions: [
       {
-        q: "What is Dubai in Cairo and when was it founded?",
-        a: "Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC was founded in 2021 to close a specific gap in the Egyptian market: the gap between the world-class digital execution available in the Gulf and the deep regional knowledge that only a Cairo-based team can offer.\n\nIn four years we have delivered 216+ projects to 36+ clients. Our portfolio spans global pharmaceutical leaders such as Novartis, Sanofi, Novo Nordisk, and Roche; banking and finance with Banque Misr; technology with Huawei; and global institutions including the World Economic Forum.\n\nThe track record matters less than the pattern behind it: every engagement is designed to produce measurable commercial outcomes, not awards-shelf creative.",
+        q: "What is Dubai in Cairo?",
+        a: "Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC exists to close a specific gap in the Egyptian market: the gap between the world-class digital execution available in the Gulf and the deep regional knowledge that only a Cairo-based team can offer.\n\nWe have delivered 216+ projects to 36+ clients. Our portfolio spans global pharmaceutical leaders such as Novartis, Sanofi, Novo Nordisk, and Roche; banking and finance with Banque Misr; technology with Huawei; and global institutions including the World Economic Forum.\n\nThe track record matters less than the pattern behind it: every engagement is designed to produce measurable commercial outcomes, not awards-shelf creative.",
       },
       {
         q: "What does the name \"Dubai in Cairo\" mean?",

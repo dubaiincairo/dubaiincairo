@@ -56,7 +56,7 @@ const Tech = () => {
               <span className="text-gradient-gold">{get("tech_page_subheadline", "Every Result We Deliver")}</span>
             </h1>
             <RichText
-              html={get("tech_page_desc", "We don't just use tools — we architect intelligent stacks. Three purpose-built layers that cover acquisition, execution, and innovation across your entire digital operation.")}
+              html={get("tech_page_desc", "We don't just use tools — we architect AI-driven stacks. Three purpose-built layers that cover acquisition, execution, and innovation across your entire digital operation.")}
               className="text-muted-foreground text-base max-w-2xl leading-relaxed"
             />
           </motion.div>

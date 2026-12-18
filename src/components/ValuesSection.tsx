@@ -39,7 +39,7 @@ const ValuesSection = () => {
       title: get("value_3_title", "Evolution Through Agility"),
       desc: get(
         "value_3_desc",
-        "We believe sustainable growth demands a culture of testing, adapting, and embracing change. By valuing the agility to explore new channels and evolving market trends, we maintain the freedom to scale what works and intelligently refine what doesn't.",
+        "We believe sustainable growth demands a culture of testing, adapting, and embracing change. AI guides how we explore new channels and read evolving market trends, giving us the freedom to scale what works and intelligently refine what doesn't.",
       ),
     },
   ];

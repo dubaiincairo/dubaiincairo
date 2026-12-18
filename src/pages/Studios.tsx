@@ -56,7 +56,7 @@ const Studios = () => {
               {get("studios_page_headline", "Six Specialized Studios.")}
               <br />
               <span className="text-gradient-gold">
-                {get("studios_page_subheadline", "One Unified Vision.")}
+                {get("studios_page_subheadline", "One AI-Driven Methodology.")}
               </span>
             </h1>
             <p className="text-muted-foreground text-base max-w-2xl leading-relaxed">

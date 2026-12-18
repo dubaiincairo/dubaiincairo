@@ -121,7 +121,7 @@ const ContactSection = () => {
           </h2>
           <AnimatedUnderline align="left" className="mb-5" />
           <RichText
-            html={get("contact_subtext", "We're committed to delivering the best digital marketing and eCommerce services with measurable impact, flexible execution, and competitive pricing.")}
+            html={get("contact_subtext", "We're committed to delivering the best AI-driven digital marketing and eCommerce services with measurable impact, flexible execution, and competitive pricing.")}
             className="text-muted-foreground text-base md:text-lg leading-relaxed"
           />
 

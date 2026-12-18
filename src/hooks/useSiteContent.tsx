@@ -1,14 +1,9 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { sanity } from "@/integrations/sanity/client";
-import { SECTION_TYPES } from "@/integrations/sanity/sections";
 
-// Content is sourced from two places:
-//   1. Supabase `site_content` table — edited via /admin (PRIMARY).
-//   2. Sanity Studio at dubaiincairo.sanity.studio — fallback for any key
-//      /admin hasn't touched yet.
-// Admin/Supabase wins on overlap. Clearing a field in /admin (saving "")
-// collapses to the code-level fallback in `get()` so the default reappears.
+// Content is sourced from the Supabase `site_content` table, edited via
+// /admin. Clearing a field there (saving "") collapses to the code-level
+// fallback in `get()` so the default reappears.
 
 type ContentMap = Record<string, string>;
 
@@ -27,27 +22,6 @@ const SiteContentContext = createContext<SiteContentContextType>({
 // Bumped to v4 after adding contact_trust_3 — old caches lacked the key and
 // the registry default wouldn't surface until the cache expired naturally.
 const CACHE_KEY = "site_content_cache_v4";
-
-const SANITY_SYSTEM_FIELDS = new Set([
-  "_id",
-  "_type",
-  "_rev",
-  "_createdAt",
-  "_updatedAt",
-  "_originalId",
-]);
-
-const flattenSanityDoc = (doc: Record<string, unknown>): ContentMap => {
-  const out: ContentMap = {};
-  for (const [k, v] of Object.entries(doc)) {
-    if (SANITY_SYSTEM_FIELDS.has(k)) continue;
-    // Only keep non-empty string values — empty Sanity fields must never
-    // shadow a Supabase value.
-    if (typeof v === "string" && v !== "") out[k] = v;
-    else if (typeof v === "number" || typeof v === "boolean") out[k] = String(v);
-  }
-  return out;
-};
 
 const readCache = (): ContentMap => {
   if (typeof window === "undefined") return {};
@@ -70,21 +44,18 @@ const writeCache = (map: ContentMap) => {
   }
 };
 
-const SANITY_QUERY = `*[_type in $types]`;
-
 export const SiteContentProvider = ({ children }: { children: ReactNode }) => {
   const [supabaseMap, setSupabaseMap] = useState<ContentMap>({});
-  const [sanityMap, setSanityMap] = useState<ContentMap>({});
+  const [supabaseLoaded, setSupabaseLoaded] = useState(false);
   const [content, setContent] = useState<ContentMap>(() => readCache());
   const [loading, setLoading] = useState<boolean>(() => Object.keys(readCache()).length === 0);
 
-  // Recompute merged map whenever either source changes. Supabase (/admin)
-  // wins on overlap — Sanity only fills in keys /admin hasn't set.
+  // Mirror the Supabase map into state + the local cache.
   useEffect(() => {
-    const merged: ContentMap = { ...sanityMap, ...supabaseMap };
-    setContent(merged);
-    writeCache(merged);
-  }, [supabaseMap, sanityMap]);
+    if (!supabaseLoaded) return;
+    setContent(supabaseMap);
+    writeCache(supabaseMap);
+  }, [supabaseMap, supabaseLoaded]);
 
   // ── Supabase: initial fetch + realtime ──────────────────────────────────
   useEffect(() => {
@@ -96,6 +67,7 @@ export const SiteContentProvider = ({ children }: { children: ReactNode }) => {
           const map: ContentMap = {};
           data.forEach((row) => (map[row.key] = row.value));
           setSupabaseMap(map);
+          setSupabaseLoaded(true);
         }
         setLoading(false);
       });
@@ -130,47 +102,8 @@ export const SiteContentProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  // ── Sanity: initial fetch + realtime listen ─────────────────────────────
-  useEffect(() => {
-    let cancelled = false;
-    sanity
-      .fetch<Array<Record<string, unknown>>>(SANITY_QUERY, { types: SECTION_TYPES })
-      .then((docs) => {
-        if (cancelled || !docs) return;
-        const map: ContentMap = {};
-        for (const doc of docs) Object.assign(map, flattenSanityDoc(doc));
-        setSanityMap(map);
-        setLoading(false);
-      })
-      .catch(() => {
-        // Network failure or CORS — fall back silently to Supabase + defaults.
-      });
-
-    const subscription = sanity
-      .listen<Record<string, unknown>>(SANITY_QUERY, { types: SECTION_TYPES }, {
-        includeResult: true,
-        visibility: "query",
-      })
-      .subscribe({
-        next: (update) => {
-          // Only mutation events carry a `result` — welcome/disconnect events don't.
-          const result = "result" in update ? update.result : undefined;
-          if (!result) return;
-          setSanityMap((prev) => ({ ...prev, ...flattenSanityDoc(result as Record<string, unknown>) }));
-        },
-        error: () => {
-          // Realtime can drop on flaky networks — we already have the initial snapshot.
-        },
-      });
-
-    return () => {
-      cancelled = true;
-      subscription.unsubscribe();
-    };
-  }, []);
-
   // Treat empty strings the same as missing entries so clearing a field in
-  // either CMS surfaces the code-level fallback again.
+  // /admin surfaces the code-level fallback again.
   const get = useCallback(
     (key: string, fallback = "") => {
       const v = content[key];
