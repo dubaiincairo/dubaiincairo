@@ -1,87 +1,31 @@
-# Welcome to your Lovable project
+# Dubai in Cairo
 
-## Project info
+Digital marketing and eBusiness agency in Cairo, working with companies in Egypt and the Gulf.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**Dubai's Quality. Cairo's Reach.**
 
-## How can I edit this code?
+- Strategy and branding
+- Photography, video and media production
+- Performance marketing
+- Websites and online stores
+- Odoo and Zoho business systems
 
-There are several ways of editing your application.
+[Website](https://dubaiincairo.com) · [Case studies](https://dubaiincairo.com/case-studies) · [Careers](https://dubaiincairo.com/careers) · [info@dubaiincairo.com](mailto:info@dubaiincairo.com)
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+<details>
+<summary>For developers: the code of dubaiincairo.com</summary>
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+React, Vite, TypeScript, Tailwind CSS and shadcn/ui, hosted on Vercel. Text is edited in `/admin` and stored in Supabase.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev     # local server
+npm test        # unit tests
+npm run build   # site and pre-rendered pages
 ```
 
-**Edit a file directly in GitHub**
+Work goes to the `staging` branch and reaches production through a pull request to `main`. The conventions are in [CLAUDE.md](CLAUDE.md).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## Content management
-
-The site reads editable text from the Supabase `site_content` table, edited
-via `/admin`. Edits land live within a couple of seconds through Supabase
-realtime.
-
-An empty value collapses to the code-level fallback in `get(key, fallback)`,
-so clearing a field reveals the default.
-
-### Adding a new editable field
-
-1. Add the entry to `src/lib/contentRegistry.ts` (single source of truth).
-2. The field appears in `/admin` under its section.
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+</details>
