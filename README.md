@@ -26,6 +26,6 @@ npm test        # unit tests
 npm run build   # site and pre-rendered pages
 ```
 
-Work goes to the `staging` branch and reaches production through a pull request to `main`. The conventions are in [CLAUDE.md](CLAUDE.md).
+Work goes to the `test` branch and reaches production through a pull request to `live`. The conventions are in [CLAUDE.md](CLAUDE.md).
 
 </details>
