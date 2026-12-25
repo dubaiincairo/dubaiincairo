@@ -12,7 +12,6 @@ const NotFound = () => {
     title: "Page not found — Dubai in Cairo",
     description:
       "The page you're looking for doesn't exist or has moved. Head back to the homepage or browse our work.",
-    canonical: "/404",
     noindex: true,
   });
 

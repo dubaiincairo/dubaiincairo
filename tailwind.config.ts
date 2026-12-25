@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Space Grotesk"', 'sans-serif'],
-        body: ['"Inter"', 'sans-serif'],
+        display: ['"Space Grotesk Variable"', 'sans-serif'],
+        body: ['"Inter Variable"', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -84,21 +84,15 @@ export default {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-10px)" },
         },
-        "marquee-left": {
-          "0%": { transform: "translateX(0)" },
-          "100%": { transform: "translateX(-50%)" },
-        },
-        "marquee-right": {
-          "0%": { transform: "translateX(-50%)" },
-          "100%": { transform: "translateX(0)" },
+        "logo-marquee": {
+          to: { transform: "translate3d(-33.3333%, 0, 0)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "float": "float 6s ease-in-out infinite",
-        "marquee-left": "marquee-left 30s linear infinite",
-        "marquee-right": "marquee-right 30s linear infinite",
+        "logo-marquee": "logo-marquee 60s linear infinite",
       },
     },
   },

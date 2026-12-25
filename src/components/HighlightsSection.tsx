@@ -2,46 +2,23 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import CaseStudyCard from "@/components/CaseStudyCard";
+import { CarouselDots } from "@/components/ui/carousel-dots";
+import { loadCaseStudies, usePublicList } from "@/lib/publicData";
 import { cardFadeUp, viewportOnce } from "@/lib/animations";
 import AnimatedUnderline from "@/components/ui/animated-underline";
 import { type CarouselApi, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useCarouselSwipeHint } from "@/hooks/useCarouselSwipeHint";
 import { useSectionParallax } from "@/hooks/useSectionParallax";
 
-type CaseStudy = {
-  id: string;
-  slug: string;
-  client_name: string;
-  industry: string;
-  tagline: string;
-  metric_1_value: string | null;
-  metric_1_label: string | null;
-  metric_2_value: string | null;
-  metric_2_label: string | null;
-  metric_3_value: string | null;
-  metric_3_label: string | null;
-  tags: string[] | null;
-};
-
 const HighlightsSection = () => {
-  const [studies, setStudies] = useState<CaseStudy[]>([]);
+  const { data } = usePublicList("caseStudies", loadCaseStudies);
+  const studies = (data ?? []).filter((s) => s.featured).slice(0, 3);
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   useCarouselSwipeHint(api, carouselRef);
-  const { ref: sectionRef, headerY, headerOpacity, orbY, orbScale } = useSectionParallax();
-
-  useEffect(() => {
-    supabase
-      .from("case_studies")
-      .select("id,slug,client_name,industry,tagline,metric_1_value,metric_1_label,metric_2_value,metric_2_label,metric_3_value,metric_3_label,tags")
-      .eq("published", true)
-      .eq("featured", true)
-      .order("sort_order", { ascending: true })
-      .limit(3)
-      .then(({ data }) => { if (data) setStudies(data as CaseStudy[]); });
-  }, []);
+  const { ref: sectionRef, headerY, orbY, orbScale } = useSectionParallax();
 
   useEffect(() => {
     if (!api) return;
@@ -50,49 +27,6 @@ const HighlightsSection = () => {
   }, [api]);
 
   if (studies.length === 0) return null;
-
-  const CaseCard = ({ cs }: { cs: CaseStudy }) => (
-    <Link
-      to={`/case-studies/${cs.slug}`}
-      className="group glass-card gradient-border rounded-xl p-6 flex flex-col h-full hover-lift block"
-    >
-      <div className="mb-5">
-        <div className="flex items-start justify-between gap-3 mb-2">
-          <h3 className="font-display font-bold text-lg text-foreground group-hover:text-primary transition-colors duration-300 leading-tight">
-            {cs.client_name}
-          </h3>
-          <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-all duration-300 group-hover:translate-x-1 shrink-0 mt-1" />
-        </div>
-        <span className="text-xs font-medium text-primary/70 uppercase tracking-wider">{cs.industry}</span>
-        <p className="text-muted-foreground text-sm leading-relaxed mt-2">{cs.tagline}</p>
-      </div>
-
-      {(cs.metric_1_value || cs.metric_2_value || cs.metric_3_value) && (
-        <div className="grid grid-cols-3 gap-3 mt-auto pt-5 border-t border-border/50">
-          {[
-            { v: cs.metric_1_value, l: cs.metric_1_label },
-            { v: cs.metric_2_value, l: cs.metric_2_label },
-            { v: cs.metric_3_value, l: cs.metric_3_label },
-          ].map((m, i) => m.v ? (
-            <div key={i} className="text-center">
-              <div className="text-lg font-display font-bold text-gradient-gold">{m.v}</div>
-              <div className="text-[10px] text-muted-foreground leading-tight mt-0.5">{m.l}</div>
-            </div>
-          ) : null)}
-        </div>
-      )}
-
-      {cs.tags && cs.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mt-4">
-          {cs.tags.slice(0, 3).map((tag) => (
-            <span key={tag} className="px-2 py-0.5 text-[10px] rounded-md bg-secondary text-secondary-foreground font-medium">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-    </Link>
-  );
 
   return (
     <section ref={sectionRef as RefObject<HTMLElement>} id="highlights" className="relative py-6 md:py-10 px-6 overflow-hidden">
@@ -106,7 +40,7 @@ const HighlightsSection = () => {
       <div className="relative max-w-6xl mx-auto">
         <motion.div
           className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 md:mb-12"
-          style={{ y: headerY, opacity: headerOpacity }}
+          style={{ y: headerY }}
         >
           <div>
             <span className="text-xs font-medium tracking-[0.2em] uppercase text-primary mb-4 block">
@@ -139,7 +73,7 @@ const HighlightsSection = () => {
                     viewport={viewportOnce}
                     className="h-full"
                   >
-                    <CaseCard cs={cs} />
+                    <CaseStudyCard study={cs} />
                   </motion.div>
                 </CarouselItem>
               ))}
@@ -148,14 +82,8 @@ const HighlightsSection = () => {
             <CarouselNext className="hidden sm:flex -right-4" />
           </Carousel>
           {studies.length > 1 && (
-            <div className="flex justify-center gap-2 mt-6">
-              {studies.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => api?.scrollTo(i)}
-                  className={`rounded-full transition-all duration-300 ${i === current ? "w-5 h-2 bg-primary" : "w-2 h-2 bg-border hover:bg-muted-foreground"}`}
-                />
-              ))}
+            <div className="mt-6">
+              <CarouselDots count={studies.length} current={current} onSelect={(i) => api?.scrollTo(i)} itemName="case study" />
             </div>
           )}
         </div>
@@ -164,7 +92,7 @@ const HighlightsSection = () => {
         <div className="hidden lg:grid lg:grid-cols-3 gap-6">
           {studies.map((cs) => (
             <motion.div key={cs.id} variants={cardFadeUp} initial="hidden" whileInView="visible" viewport={viewportOnce}>
-              <CaseCard cs={cs} />
+              <CaseStudyCard study={cs} />
             </motion.div>
           ))}
         </div>

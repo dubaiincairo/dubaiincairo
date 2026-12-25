@@ -1,54 +1,50 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSiteContent } from "@/hooks/useSiteContent";
+import { COOKIE_CONSENT_EVENT, COOKIE_CONSENT_STORAGE_KEY } from "@/lib/cookieConsent";
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+  }
+}
+
+const SCRIPT_ID = "ga4-script";
 
 /**
- * Reads GA4 measurement ID and GSC verification code from the admin
- * (SEO & Meta Tags section) and injects them into the document head.
- * Mount this once in App.tsx, inside SiteContentProvider.
+ * Loads Google Analytics with the measurement ID from /admin (SEO & Meta Tags),
+ * and only after the visitor has accepted analytics cookies. The Search Console
+ * code from the same section is written into the pages by scripts/prerender.mjs.
  */
 const GoogleIntegrations = () => {
   const { get } = useSiteContent();
+  const [accepted, setAccepted] = useState(false);
+  const ga4Id = get("seo_ga4_id").trim();
 
-  const ga4Id   = get("seo_ga4_id", "").trim();
-  const gscCode = get("seo_gsc_verification", "").trim();
-
-  // ── Google Analytics 4 ───────────────────────────────────────────────────
   useEffect(() => {
-    if (!ga4Id) return;
+    const sync = () => setAccepted(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY) === "accepted");
+    sync();
+    window.addEventListener(COOKIE_CONSENT_EVENT, sync);
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, sync);
+  }, []);
 
-    const scriptId = "ga4-script";
-    if (document.getElementById(scriptId)) return;
-
-    const tag = document.createElement("script");
-    tag.id = scriptId;
-    tag.async = true;
-    tag.src = `https://www.googletagmanager.com/gtag/js?id=${ga4Id}`;
-    document.head.appendChild(tag);
-
-    const init = document.createElement("script");
-    init.id = "ga4-init";
-    init.textContent = `
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '${ga4Id}', { anonymize_ip: true });
-    `;
-    document.head.appendChild(init);
-  }, [ga4Id]);
-
-  // ── Google Search Console verification ──────────────────────────────────
   useEffect(() => {
-    if (!gscCode) return;
+    if (!accepted || !/^G-[A-Z0-9]+$/i.test(ga4Id) || document.getElementById(SCRIPT_ID)) return;
 
-    const metaId = "gsc-verification";
-    if (document.getElementById(metaId)) return;
+    const dataLayer = (window.dataLayer ??= []);
+    // Google's script only understands the `arguments` object, not an array.
+    function gtag(..._args: unknown[]) {
+      // eslint-disable-next-line prefer-rest-params
+      dataLayer.push(arguments);
+    }
+    gtag("js", new Date());
+    gtag("config", ga4Id);
 
-    const meta = document.createElement("meta");
-    meta.id = metaId;
-    meta.name = "google-site-verification";
-    meta.content = gscCode;
-    document.head.appendChild(meta);
-  }, [gscCode]);
+    const script = document.createElement("script");
+    script.id = SCRIPT_ID;
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
+    document.head.appendChild(script);
+  }, [accepted, ga4Id]);
 
   return null;
 };

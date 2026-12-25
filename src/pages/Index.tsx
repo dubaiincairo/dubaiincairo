@@ -11,7 +11,6 @@ import HighlightsSection from "@/components/HighlightsSection";
 import TechStackTeaser from "@/components/TechStackTeaser";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import ContactSection from "@/components/ContactSection";
-import BankAccountsSection from "@/components/BankAccountsSection";
 import GoogleBusinessWidget from "@/components/GoogleBusinessWidget";
 import SectionIndicator from "@/components/SectionIndicator";
 
@@ -31,7 +30,7 @@ const Index = () => {
     titleKey: "seo_home_title",
     descriptionKey: "seo_home_description",
     defaultTitle: "Dubai in Cairo LLC — Digital Marketing and eBusiness Consultancy",
-    defaultDescription: "Cairo's leading digital marketing and eBusiness solutions agency, delivering data-driven growth, branding, and Odoo ERP across Egypt and the Middle East.",
+    defaultDescription: "Digital marketing and eBusiness agency in Cairo. Strategy, branding, media production, websites and Odoo ERP for companies in Egypt and the Gulf.",
     canonical: "/",
     ogImageKey: "seo_home_og_image",
   });
@@ -50,7 +49,6 @@ const Index = () => {
         <FounderSection />
         <TestimonialsSection />
         <TechStackTeaser />
-        <BankAccountsSection />
         <ContactSection />
         <GoogleBusinessWidget />
       </main>

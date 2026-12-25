@@ -13,6 +13,12 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  build: {
+    // scripts/prerender.mjs reads it to preload each page's code.
+    manifest: true,
+    // Merges tiny files, such as single icons, into the files that use them.
+    rollupOptions: { output: { experimentalMinChunkSize: 10_000 } },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

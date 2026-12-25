@@ -4,15 +4,15 @@ import { useSiteContent } from "@/hooks/useSiteContent";
 import { MOTION } from "@/lib/animations";
 
 /**
- * Holds the app behind a brief dark splash on the very first visit, while CMS
- * content is fetched. Returning visitors hydrate from localStorage and skip
- * the splash entirely.
+ * Holds the app behind a brief dark splash while CMS content is fetched. Only
+ * staff and partner screens can need it: public pages carry their content in
+ * the HTML, and are visible from the first paint.
  */
 const ContentGate = ({ children }: { children: ReactNode }) => {
   const { loading } = useSiteContent();
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       {loading ? (
         <motion.div
           key="splash"

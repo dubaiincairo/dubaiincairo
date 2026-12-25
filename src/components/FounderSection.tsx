@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
-import { Quote, Linkedin, Facebook, Instagram } from "lucide-react";
+import { CalendarCheck, Quote, Linkedin, Facebook, Instagram } from "lucide-react";
+import { useBookingLink } from "@/hooks/useBookingLink";
 import { useSiteContent } from "@/hooks/useSiteContent";
+import { imageUrl } from "@/lib/images";
 import { fadeUp, fadeIn, springBounce, viewportOnce } from "@/lib/animations";
 
 const SOCIALS = [
@@ -19,7 +21,7 @@ const cleanQuoteText = (raw: string): string => {
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, "&")
     .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
-    .replace(/<br\s*[\/]?>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]*>/g, "")
     .replace(/^["'“”«»]+|["'“”«»]+$/g, "")
     .trim();
@@ -27,6 +29,7 @@ const cleanQuoteText = (raw: string): string => {
 
 const FounderSection = () => {
   const { get } = useSiteContent();
+  const booking = useBookingLink();
 
   const photoUrl = (get("founder_photo_url") || get("founder_image", "")).trim();
   const rawQuote = get(
@@ -80,7 +83,9 @@ const FounderSection = () => {
           {photoUrl && (
             <div className="w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden mb-4 border-2 border-primary/40 shadow-xl bg-card/60">
               <img
-                src={photoUrl}
+                src={imageUrl(photoUrl, 256)}
+                width={112}
+                height={112}
                 alt={founderName}
                 className="w-full h-full object-cover object-top"
                 loading="lazy"
@@ -105,13 +110,25 @@ const FounderSection = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-8 h-8 rounded-full border border-border bg-card/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 hover:bg-primary/8 transition-all duration-200"
+                  className="w-11 h-11 rounded-full border border-border bg-card/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 hover:bg-primary/8 transition-all duration-200"
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon aria-hidden="true" className="w-4 h-4" />
                 </a>
               );
             })}
           </div>
+
+          {booking.url && (
+            <a
+              href={booking.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2.5 min-h-[44px] px-7 py-3 bg-primary text-primary-foreground font-display font-semibold text-sm rounded-lg transition-all hover:brightness-110"
+            >
+              <CalendarCheck aria-hidden="true" className="w-4 h-4" />
+              {booking.label}
+            </a>
+          )}
         </motion.blockquote>
       </div>
     </section>

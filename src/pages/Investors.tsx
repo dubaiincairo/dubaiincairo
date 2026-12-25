@@ -32,7 +32,17 @@ const REVENUE_ICONS = [Briefcase, ShieldCheck, Handshake];
 
 const Investors = () => {
   const { get } = useSiteContent();
-  useSEO({ titleKey: "seo_investors_title", descriptionKey: "seo_investors_description", canonical: "/investors" });
+  useSEO({
+    titleKey: "seo_investors_title",
+    descriptionKey: "seo_investors_description",
+    defaultTitle: "Investors & Franchise Partners | Dubai in Cairo",
+    defaultDescription: "Investment and franchise opportunities with Dubai in Cairo, a digital marketing and eBusiness agency expanding across the Gulf and Africa.",
+    canonical: "/investors",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "Investors", path: "/investors" },
+    ],
+  });
 
   const contactEmail = get("investor_contact_email", "investors@dubaiincairo.com");
 

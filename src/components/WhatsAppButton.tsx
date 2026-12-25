@@ -7,10 +7,13 @@ import {
 } from "@/lib/cookieConsent";
 import { useMotionPref } from "@/lib/animations";
 import { useSiteContent } from "@/hooks/useSiteContent";
+import { DEFAULT_WHATSAPP_PHONE, whatsappUrl } from "@/lib/whatsapp";
 
 // Bump this when the teaser copy changes so existing visitors who dismissed
 // the previous version see the new bubble again.
 const DISMISS_KEY = "wa_teaser_dismissed_v2";
+
+const TEASER_DELAY_MS = 6000;
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
   <svg
@@ -27,12 +30,12 @@ const WhatsAppButton = () => {
   const { get } = useSiteContent();
   const [open, setOpen] = useState(false);
   const [showTeaser, setShowTeaser] = useState(false);
-  const [consentPending, setConsentPending] = useState(false);
+  const [consentPending, setConsentPending] = useState(true);
   const { shouldReduce } = useMotionPref();
   const panelRef = useRef<HTMLDivElement>(null);
 
   // ── CMS-driven copy ──────────────────────────────────────────────────────
-  const phone        = get("wa_phone",         "201225250554").replace(/[^\d]/g, "");
+  const phone        = get("wa_phone",         DEFAULT_WHATSAPP_PHONE);
   const teaserTitle  = get("wa_teaser_title",  "👋 Hi! Let's start a conversation");
   const teaserCta    = get("wa_teaser_cta",    "Tap to chat →");
   const headerName   = get("wa_header_name",   "Dubai in Cairo");
@@ -62,13 +65,14 @@ const WhatsAppButton = () => {
     return () => window.removeEventListener(COOKIE_CONSENT_EVENT, sync);
   }, []);
 
-  // Reveal the teaser bubble shortly after the page paints — unless the visitor
-  // has already dismissed it in this browser session.
+  // Reveal the teaser bubble once the visitor has had time to look around and
+  // has answered the cookie banner, so only one of the two is open at a time.
+  // It stays away for the session after being dismissed.
   useEffect(() => {
-    if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
-    const t = setTimeout(() => setShowTeaser(true), 1200);
+    if (consentPending || sessionStorage.getItem(DISMISS_KEY) === "1") return;
+    const t = setTimeout(() => setShowTeaser(true), TEASER_DELAY_MS);
     return () => clearTimeout(t);
-  }, []);
+  }, [consentPending]);
 
   // Close the conversation panel on Escape or outside-click
   useEffect(() => {
@@ -93,8 +97,7 @@ const WhatsAppButton = () => {
   };
 
   const send = (message: string) => {
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(whatsappUrl(phone, message), "_blank", "noopener,noreferrer");
     setOpen(false);
   };
 
@@ -146,7 +149,7 @@ const WhatsAppButton = () => {
                 <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-card border border-border px-4 py-2.5 shadow-sm">
                   <p className="text-sm text-foreground leading-relaxed">{openerText}</p>
                   {openerHint && (
-                    <p className="text-[10px] text-muted-foreground/70 mt-1">{openerHint}</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">{openerHint}</p>
                   )}
                 </div>
               </div>
@@ -202,7 +205,7 @@ const WhatsAppButton = () => {
               type="button"
               onClick={dismissTeaser}
               aria-label={ariaDismiss}
-              className="px-2 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors border-l border-border"
+              className="w-10 shrink-0 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors border-l border-border"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -222,7 +225,6 @@ const WhatsAppButton = () => {
         {!open && (
           <>
             <span className="absolute inset-0 rounded-full bg-[#25D366] opacity-30 animate-ping pointer-events-none" />
-            <span className="absolute inset-0 rounded-full bg-[#25D366] opacity-20 animate-ping pointer-events-none [animation-delay:0.5s]" />
           </>
         )}
         <span

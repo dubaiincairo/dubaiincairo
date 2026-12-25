@@ -1,8 +1,47 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.dubaiincairo.com"
+        }
+      ],
+      "destination": "https://dubaiincairo.com/:path*",
+      "permanent": true
+    },
     {
       "source": "/privacy-policy",
       "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/partnerships",
+      "destination": "/partnerships/odoo",
+      "permanent": true
+    },
+    {
+      "source": "/odoo-partner",
+      "destination": "/partnerships/odoo",
+      "permanent": true
+    },
+    {
+      "source": "/login",
+      "destination": "/portal/login",
+      "permanent": true
+    },
+    {
+      "source": "/client/login",
+      "destination": "/portal/login",
+      "permanent": true
+    },
+    {
+      "source": "/manuals/login",
+      "destination": "/portal/login",
       "permanent": true
     },
     {
@@ -21,38 +60,13 @@
       "permanent": true
     },
     {
-      "source": "/manuals/wdgroup/ar(.html)?",
-      "destination": "/portal/wdgroup/ar",
-      "permanent": true
-    },
-    {
-      "source": "/manuals/wdgroup",
-      "destination": "/portal/wdgroup",
-      "permanent": true
-    },
-    {
-      "source": "/manuals/wdgroup/:path*",
-      "destination": "/portal/wdgroup/:path*",
-      "permanent": true
-    },
-    {
       "source": "/manuals/:path*",
       "destination": "/portal/:path*",
       "permanent": true
     },
     {
-      "source": "/client/login",
-      "destination": "/portal/login",
-      "permanent": true
-    },
-    {
-      "source": "/manuals/login",
-      "destination": "/portal/login",
-      "permanent": true
-    },
-    {
-      "source": "/login",
-      "destination": "/portal/login",
+      "source": "/client-portal/:path*",
+      "destination": "/portal/:path*",
       "permanent": true
     },
     {
@@ -66,330 +80,145 @@
       "permanent": true
     },
     {
+      "source": "/digital_marketing_strategy",
+      "destination": "/portal/wdgroup/strategy",
+      "permanent": true
+    },
+    {
       "source": "/market-insights",
       "destination": "/portal/wdgroup/market-insights",
+      "permanent": true
+    },
+    {
+      "source": "/client_operations_portal_yerkab_design",
+      "destination": "/portal/operations",
+      "permanent": true
+    },
+    {
+      "source": "/06_Digital_Marketing_Growth_Strategy_Manual.md",
+      "destination": "/portal/wdgroup/06_Digital_Marketing_Growth_Strategy_Manual.md",
       "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/portal/login",
-      "destination": "/portal/login.html"
-    },
-    {
-      "source": "/client-portal/login",
-      "destination": "/portal/login.html"
-    },
-    {
       "source": "/portal",
-      "destination": "/portal/login.html"
-    },
-    {
-      "source": "/portal/",
-      "destination": "/portal/login.html"
-    },
-    {
-      "source": "/client-portal",
-      "destination": "/portal/login.html"
-    },
-    {
-      "source": "/client-portal/",
-      "destination": "/portal/login.html"
-    },
-    {
-      "source": "/portal/wdgroup/strategy",
-      "destination": "/portal/wdgroup/strategy/index.html"
-    },
-    {
-      "source": "/client-portal/wdgroup/strategy",
-      "destination": "/portal/wdgroup/strategy/index.html"
-    },
-    {
-      "source": "/portal/wdgroup/market-insights",
-      "destination": "/portal/wdgroup/market-insights/index.html"
-    },
-    {
-      "source": "/portal/wdgroup/market-insights/ar",
-      "destination": "/portal/wdgroup/market-insights/ar.html"
-    },
-    {
-      "source": "/client-portal/wdgroup/market-insights",
-      "destination": "/portal/wdgroup/market-insights/index.html"
-    },
-    {
-      "source": "/client-portal/wdgroup/market-insights/ar",
-      "destination": "/portal/wdgroup/market-insights/ar.html"
-    },
-    {
-      "source": "/portal/wdgroup",
-      "destination": "/portal/wdgroup/index.html"
-    },
-    {
-      "source": "/portal/wdgroup/ar",
-      "destination": "/portal/wdgroup/ar.html"
-    },
-    {
-      "source": "/client-portal/wdgroup",
-      "destination": "/portal/wdgroup/index.html"
-    },
-    {
-      "source": "/client-portal/wdgroup/ar",
-      "destination": "/portal/wdgroup/ar.html"
-    },
-    {
-      "source": "/portal/operations",
-      "destination": "/portal/operations.html"
-    },
-    {
-      "source": "/client-portal/operations",
-      "destination": "/portal/operations.html"
-    },
-    {
-      "source": "/portal/wdgroup/swissbluewebsite",
-      "destination": "/portal/wdgroup/swissbluewebsite/index.html"
-    },
-    {
-      "source": "/portal/wdgroup/swissbluewebsite/ar",
-      "destination": "/portal/wdgroup/swissbluewebsite/ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/ezeeodooconnector",
-      "destination": "/portal/wdgroup/ezeeodooconnector/index.html"
-    },
-    {
-      "source": "/portal/wdgroup/ezeeodooconnector/ar",
-      "destination": "/portal/wdgroup/ezeeodooconnector/ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/wdgroupwebsite",
-      "destination": "/portal/wdgroup/wdgroupwebsite/index.html"
-    },
-    {
-      "source": "/portal/wdgroup/wdgroupwebsite/ar",
-      "destination": "/portal/wdgroup/wdgroupwebsite/ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/internalcommunication",
-      "destination": "/portal/wdgroup/internalcommunication/index.html"
-    },
-    {
-      "source": "/portal/wdgroup/internalcommunication/ar",
-      "destination": "/portal/wdgroup/internalcommunication/ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/swissbluewebsite/features-en",
-      "destination": "/portal/wdgroup/swissbluewebsite/features-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/swissbluewebsite/features-ar",
-      "destination": "/portal/wdgroup/swissbluewebsite/features-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/swissbluewebsite/sops-en",
-      "destination": "/portal/wdgroup/swissbluewebsite/sops-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/swissbluewebsite/sops-ar",
-      "destination": "/portal/wdgroup/swissbluewebsite/sops-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/ezeeodooconnector/features-en",
-      "destination": "/portal/wdgroup/ezeeodooconnector/features-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/ezeeodooconnector/features-ar",
-      "destination": "/portal/wdgroup/ezeeodooconnector/features-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/ezeeodooconnector/sops-en",
-      "destination": "/portal/wdgroup/ezeeodooconnector/sops-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/ezeeodooconnector/sops-ar",
-      "destination": "/portal/wdgroup/ezeeodooconnector/sops-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/wdgroupwebsite/features-en",
-      "destination": "/portal/wdgroup/wdgroupwebsite/features-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/wdgroupwebsite/features-ar",
-      "destination": "/portal/wdgroup/wdgroupwebsite/features-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/wdgroupwebsite/sops-en",
-      "destination": "/portal/wdgroup/wdgroupwebsite/sops-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/wdgroupwebsite/sops-ar",
-      "destination": "/portal/wdgroup/wdgroupwebsite/sops-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/wdgroupwebsite/whatsapp-meta-en",
-      "destination": "/portal/wdgroup/wdgroupwebsite/whatsapp-meta-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/wdgroupwebsite/whatsapp-meta-ar",
-      "destination": "/portal/wdgroup/wdgroupwebsite/whatsapp-meta-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/internalcommunication/features-en",
-      "destination": "/portal/wdgroup/internalcommunication/features-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/internalcommunication/features-ar",
-      "destination": "/portal/wdgroup/internalcommunication/features-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/internalcommunication/sops-en",
-      "destination": "/portal/wdgroup/internalcommunication/sops-en.html"
-    },
-    {
-      "source": "/portal/wdgroup/internalcommunication/sops-ar",
-      "destination": "/portal/wdgroup/internalcommunication/sops-ar.html"
-    },
-    {
-      "source": "/portal/wdgroup/odooerp",
-      "destination": "/portal/wdgroup/odooerp/index.html"
-    },
-    {
-      "source": "/portal/wdgroup/odooerp/ar",
-      "destination": "/portal/wdgroup/odooerp/ar.html"
-    },
-    {
-      "source": "/saudihospitalityweb",
-      "destination": "https://swissblue23may-git-codex-marketin-b957d5-dubaiincairos-projects.vercel.app/saudihospitalityweb"
-    },
-    {
-      "source": "/saudihospitalityweb/:path*",
-      "destination": "https://swissblue23may-git-codex-marketin-b957d5-dubaiincairos-projects.vercel.app/saudihospitalityweb/:path*"
-    },
-    {
-      "source": "/en/saudihospitalityweb",
-      "destination": "https://swissblue23may-git-codex-marketin-b957d5-dubaiincairos-projects.vercel.app/en/saudihospitalityweb"
-    },
-    {
-      "source": "/en/saudihospitalityweb/:path*",
-      "destination": "https://swissblue23may-git-codex-marketin-b957d5-dubaiincairos-projects.vercel.app/en/saudihospitalityweb/:path*"
-    },
-    {
-      "source": "/_next/:path*",
-      "destination": "https://swissblue23may-git-codex-marketin-b957d5-dubaiincairos-projects.vercel.app/_next/:path*"
-    },
-    {
-      "source": "/proposals/mdi/launching",
-      "destination": "/proposals/mdi/launching/index.html"
-    },
-    {
-      "source": "/proposals/mdi/launching/",
-      "destination": "/proposals/mdi/launching/index.html"
-    },
-    {
-      "source": "/proposals/mdi/launching/:path*",
-      "destination": "/proposals/mdi/launching/:path*"
-    },
-    {
-      "source": "/proposals/mdi/QT7",
-      "destination": "/proposals/mdi/launching/index.html"
-    },
-    {
-      "source": "/proposals/mdi/QT7/",
-      "destination": "/proposals/mdi/launching/index.html"
+      "destination": "/portal/login"
     },
     {
       "source": "/proposals/mdi/QT7/:path*",
       "destination": "/proposals/mdi/launching/:path*"
     },
     {
-      "source": "/proposals/mdi",
-      "destination": "/proposals/mdi/launching/index.html"
-    },
-    {
-      "source": "/proposals/mdi/",
-      "destination": "/proposals/mdi/launching/index.html"
-    },
-    {
       "source": "/proposals/mdi/:path*",
       "destination": "/proposals/mdi/launching/:path*"
     },
     {
-      "source": "/proposals/yerkab",
-      "destination": "/proposals/yerkab/index.html"
+      "source": "/admin",
+      "destination": "/app"
     },
     {
-      "source": "/proposals/yerkab/",
-      "destination": "/proposals/yerkab/index.html"
+      "source": "/admin/login",
+      "destination": "/app"
     },
     {
-      "source": "/proposals/yerkab/:path*",
-      "destination": "/proposals/yerkab/:path*"
+      "source": "/reset-password",
+      "destination": "/app"
     },
     {
-      "source": "/06_Digital_Marketing_Growth_Strategy_Manual.md",
-      "destination": "/06_Digital_Marketing_Growth_Strategy_Manual.md"
+      "source": "/partner",
+      "destination": "/app"
     },
     {
-      "source": "/portal/wdgroup/:path*",
-      "destination": "/portal/wdgroup/:path*"
+      "source": "/partner/login",
+      "destination": "/app"
     },
     {
-      "source": "/client-portal/:path*",
-      "destination": "/portal/:path*"
+      "source": "/case-studies/:slug",
+      "destination": "/app"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
     },
     {
       "source": "/portal/:path*",
-      "destination": "/portal/:path*"
-    },
-    {
-      "source": "/api/:path*",
-      "destination": "/api/:path*"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/"
-    }
-  ],
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "headers": [
-    {
-      "source": "/portal/wdgroup/js/:path*",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "private, no-cache"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },
     {
-      "source": "/portal/wdgroup/assets/:path*",
+      "source": "/proposals/:path*",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "private, no-cache"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },
     {
-      "source": "/portal/wdgroup/odooerp/:path*.js",
+      "source": "/admin/:path*",
       "headers": [
         {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },
     {
-      "source": "/portal/wdgroup/odooerp/training-materials/:path*",
+      "source": "/partner/:path*",
       "headers": [
         {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },
     {
-      "source": "/js/:path*",
+      "source": "/reset-password",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/assets/:path*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -410,5 +239,30 @@
         }
       ]
     }
-  ]
+  ],
+  "images": {
+    "sizes": [
+      96,
+      256,
+      384,
+      640,
+      1080
+    ],
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "tblfnxaedhmwydjqngnb.supabase.co",
+        "pathname": "/storage/v1/object/public/**"
+      }
+    ]
+  },
+  "framework": "vite",
+  "outputDirectory": "dist"
 }

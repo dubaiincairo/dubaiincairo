@@ -36,14 +36,16 @@ CREATE POLICY "Public can submit client tickets"
   ON public.client_tickets
   FOR INSERT
   TO public
-  WITH CHECK (true);
+  WITH CHECK (status = 'open');
 
--- Allow submitter or authenticated user to read their own tickets
-CREATE POLICY "Submitters can read own tickets"
+-- Only admins can read, update or delete tickets. (An earlier draft of this file
+-- let anyone read every ticket; it was never applied.)
+CREATE POLICY "Admins can manage client tickets"
   ON public.client_tickets
-  FOR SELECT
-  TO public
-  USING (true);
+  FOR ALL
+  TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = auth.uid() AND r.role = 'admin'::app_role))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = auth.uid() AND r.role = 'admin'::app_role));
 
 -- Touch updated_at trigger
 CREATE OR REPLACE FUNCTION public.touch_client_tickets_updated_at()

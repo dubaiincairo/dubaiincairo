@@ -138,7 +138,7 @@ const GoogleBusinessWidget = () => {
               </div>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-muted-foreground">
-                <MapPin className="w-8 h-8 text-primary/50" />
+                <MapPin className="w-8 h-8 text-primary/80" />
                 <span className="text-sm font-medium">View on Google Maps</span>
               </div>
             )}

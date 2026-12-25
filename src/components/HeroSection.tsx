@@ -117,7 +117,7 @@ const HeroSection = () => {
   const float1Label  = get("hero_float_1_label", "Google Rating");
   const float2Value  = get("hero_float_2_value", "50+");
   const float2Label  = get("hero_float_2_label", "Happy Clients");
-  const float3Value  = get("hero_float_3_value", "5 Yrs");
+  const float3Value  = get("hero_float_3_value", "6 Yrs");
   const float3Label  = get("hero_float_3_label", "In Business");
   const float4Value  = get("hero_float_4_value", "100%");
   const float4Label  = get("hero_float_4_label", "Digital-First");

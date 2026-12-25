@@ -63,7 +63,7 @@ const SECTIONS = [
     body: [
       "Cookies are small text files stored on your device when you visit a website. We use two types.",
       "Essential cookies are required for the Site to function correctly. They manage your session, remember your cookie consent choice, and ensure forms work. You cannot opt out of essential cookies without stopping use of the Site entirely, because they are part of its basic operation.",
-      "Analytics cookies are optional. They help us understand how the Site is used at an aggregate level. We only set these after you click 'Accept All' in the cookie banner. If you click 'Decline', no analytics cookies are placed.",
+      "Analytics cookies are optional. They help us understand how the Site is used at an aggregate level. We only set these after you click 'Accept' in the cookie banner. If you click 'Decline', no analytics cookies are placed.",
       "Your consent choice is stored in your browser's localStorage under the key dic_cookie_consent. You can clear this at any time by clearing your site data, which will cause the banner to reappear on your next visit. You can also change your browser settings to block all cookies, though this may affect how the Site behaves.",
     ],
   },
@@ -138,6 +138,8 @@ const PrivacyPolicy = () => {
   useSEO({
     titleKey: "seo_privacy_title",
     descriptionKey: "seo_privacy_description",
+    defaultTitle: "Privacy Policy | Dubai in Cairo",
+    defaultDescription: "What information Dubai in Cairo collects on this website, why we collect it, who can see it and how to ask us to change or delete it.",
     canonical: "/privacy",
   });
 
@@ -210,7 +212,7 @@ const PrivacyPolicy = () => {
                       href={`#${s.id}`}
                       className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors duration-200 group"
                     >
-                      <span className="text-[11px] font-mono text-primary/50 group-hover:text-primary/80 transition-colors w-5 shrink-0">
+                      <span className="text-[11px] font-mono text-primary/80 group-hover:text-primary/80 transition-colors w-5 shrink-0">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       {s.title}
@@ -245,7 +247,7 @@ const PrivacyPolicy = () => {
                       <s.Icon className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-mono text-primary/50 block mb-0.5">
+                      <span className="text-[10px] font-mono text-primary/80 block mb-0.5">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <h2 className="text-lg md:text-xl font-display font-bold text-foreground">
@@ -271,7 +273,7 @@ const PrivacyPolicy = () => {
 
             {/* ── Footer note ── */}
             <motion.p
-              className="text-center text-xs text-muted-foreground/50 mt-10"
+              className="text-center text-xs text-muted-foreground mt-10"
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
@@ -281,7 +283,7 @@ const PrivacyPolicy = () => {
               Commercial Registration No. 163772 · Cairo, Egypt ·{" "}
               <a
                 href="mailto:info@dubaiincairo.com"
-                className="text-primary/60 hover:text-primary transition-colors underline underline-offset-2"
+                className="text-primary/80 hover:text-primary transition-colors underline underline-offset-2"
               >
                 info@dubaiincairo.com
               </a>

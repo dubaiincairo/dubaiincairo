@@ -58,6 +58,29 @@ copied into `site_content`. Do not reintroduce it.
 
 - Never mention the company's founding date, start year, or age anywhere on
   the site (copy, FAQ, structured data, stats).
+  One exception, asked for by the owner on 25 Dec 2026: "6 years" in business
+  (homepage, FAQ and the Zoho page). Still no founding date or start year.
+- Never publish bank account numbers. The FAQ says they are on the invoice.
+
+## Pre-rendered pages
+
+`npm run build` runs Vite twice and then `scripts/prerender.mjs`, which writes a
+finished HTML file for each public page, the sitemap and `404.html`, with the
+CMS text of that moment. Visitors still get CMS edits live; search engines and
+link previews see them after the next deployment.
+
+- New public page: add it to `src/pages.tsx`. Pages listed as private are served
+  by the empty shell (`app.html`) through a rewrite in `vercel.json`.
+- Components also run in Node during the build: touch `window`, `document` or
+  storage only in effects and event handlers.
+- Photos go through `imageUrl(url, width)` in `src/lib/images.ts`. A new width
+  must also be added to `images.sizes` in `vercel.json`.
+
+## Client files (`/portal`, `/proposals`, training videos)
+
+`middleware.ts` asks for an access code before serving them. Codes are stored
+only as hashes in `server/portalCodes.ts`; make one with
+`npm run portal-code`. Never commit a code itself.
 
 ## Stack quick reference
 
