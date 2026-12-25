@@ -1,3 +1,5 @@
+import { DEFAULT_WHATSAPP_PHONE, WHATSAPP_QUICK_REPLIES } from "@/lib/whatsapp";
+
 // Central registry of ALL editable content keys on the website.
 // The admin panel uses this as source of truth — fields appear even if not yet in DB.
 
@@ -11,7 +13,7 @@ export interface ContentField {
 
 export const sectionOrder = [
   "nav", "hero", "stats", "about", "edges", "values", "services",
-  "founder", "clients", "tech", "legal", "contact", "google", "odoo", "zoho", "footer", "seo",
+  "founder", "clients", "tech", "legal", "contact", "google", "odoo", "zoho", "footer", "whatsapp", "seo",
 ];
 
 export const sectionLabels: Record<string, string> = {
@@ -31,6 +33,7 @@ export const sectionLabels: Record<string, string> = {
   odoo: "Odoo Partner Page",
   zoho: "Zoho Partner Page",
   footer: "Footer",
+  whatsapp: "WhatsApp Chat",
   seo: "SEO & Sitelinks Metadata",
 };
 
@@ -231,4 +234,22 @@ export const contentRegistry: ContentField[] = [
   { section: "zoho", key: "zoho_suite_4_title", label: "Suite 4 Title", defaultValue: "Zoho Desk" },
   { section: "zoho", key: "zoho_suite_5_title", label: "Suite 5 Title", defaultValue: "Zoho Projects" },
   { section: "zoho", key: "zoho_suite_6_title", label: "Suite 6 Title", defaultValue: "Zoho One" },
+
+  // ── WhatsApp chat ──
+  { section: "whatsapp", key: "wa_phone", label: "WhatsApp Number (with country code)", defaultValue: DEFAULT_WHATSAPP_PHONE },
+  { section: "whatsapp", key: "wa_teaser_title", label: "Teaser Text", defaultValue: "👋 Hi! Let's start a conversation" },
+  { section: "whatsapp", key: "wa_teaser_cta", label: "Teaser Link", defaultValue: "Tap to chat →" },
+  { section: "whatsapp", key: "wa_header_name", label: "Name", defaultValue: "Dubai in Cairo" },
+  { section: "whatsapp", key: "wa_header_status", label: "Reply Time", defaultValue: "Typically replies within 1 hour" },
+  { section: "whatsapp", key: "wa_opener_text", label: "Greeting", defaultValue: "👋 Hi there! How can we help you today?" },
+  { section: "whatsapp", key: "wa_opener_hint", label: "Hint", defaultValue: "Pick one below" },
+  ...WHATSAPP_QUICK_REPLIES.flatMap(({ label, message }, i) => [
+    { section: "whatsapp", key: `wa_reply_${i + 1}_label`, label: "Button", defaultValue: label },
+    { section: "whatsapp", key: `wa_reply_${i + 1}_message`, label: "Message It Writes", defaultValue: message },
+  ]),
+  { section: "whatsapp", key: "wa_open_label", label: "Open WhatsApp Button", defaultValue: "Write your own message" },
+  { section: "whatsapp", key: "wa_footer_note", label: "Footer Note", defaultValue: "Opens WhatsApp with your message ready to send" },
+  { section: "whatsapp", key: "wa_aria_open", label: "Open Button (screen readers)", defaultValue: "Open WhatsApp chat" },
+  { section: "whatsapp", key: "wa_aria_close", label: "Close Button (screen readers)", defaultValue: "Close WhatsApp chat" },
+  { section: "whatsapp", key: "wa_aria_dismiss", label: "Dismiss Button (screen readers)", defaultValue: "Dismiss" },
 ];

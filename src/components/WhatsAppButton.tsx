@@ -7,7 +7,7 @@ import {
 } from "@/lib/cookieConsent";
 import { useMotionPref } from "@/lib/animations";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import { DEFAULT_WHATSAPP_PHONE, whatsappUrl } from "@/lib/whatsapp";
+import { DEFAULT_WHATSAPP_PHONE, WHATSAPP_QUICK_REPLIES, whatsappUrl } from "@/lib/whatsapp";
 
 // Bump this when the teaser copy changes so existing visitors who dismissed
 // the previous version see the new bubble again.
@@ -42,15 +42,16 @@ const WhatsAppButton = () => {
   const headerStatus = get("wa_header_status", "Typically replies within 1 hour");
   const openerText   = get("wa_opener_text",   "👋 Hi there! How can we help you today?");
   const openerHint   = get("wa_opener_hint",   "Pick one below");
-  const footerNote   = get("wa_footer_note",   "Picks open WhatsApp with the message ready to send");
+  const openLabel    = get("wa_open_label",    "Write your own message");
+  const footerNote   = get("wa_footer_note",   "Opens WhatsApp with your message ready to send");
   const ariaOpen     = get("wa_aria_open",     "Open WhatsApp chat");
   const ariaClose    = get("wa_aria_close",    "Close WhatsApp chat");
   const ariaDismiss  = get("wa_aria_dismiss",  "Dismiss");
 
-  const quickReplies = [1, 2, 3, 4]
-    .map((n) => ({
-      label:   get(`wa_reply_${n}_label`,   ""),
-      message: get(`wa_reply_${n}_message`, ""),
+  const quickReplies = WHATSAPP_QUICK_REPLIES
+    .map((reply, i) => ({
+      label:   get(`wa_reply_${i + 1}_label`,   reply.label),
+      message: get(`wa_reply_${i + 1}_message`, reply.message),
     }))
     .filter((r) => r.label && r.message);
 
@@ -166,6 +167,16 @@ const WhatsAppButton = () => {
                     {r.label}
                   </button>
                 ))}
+                <a
+                  href={whatsappUrl(phone)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] text-black text-sm font-semibold hover:brightness-105 transition"
+                >
+                  <WhatsAppIcon className="w-4 h-4 fill-black" />
+                  {openLabel}
+                </a>
               </div>
             </div>
 
