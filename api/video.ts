@@ -4,14 +4,14 @@ export const config = {
 
 const VIDEO_URLS: Record<string, string> = {
   '1': 'https://tblfnxaedhmwydjqngnb.supabase.co/storage/v1/object/public/portal-videos/odoo-video-01.mp4',
-  '2': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.02.mp4',
-  '3': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.03.mp4',
-  '4': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.04.mp4',
-  '5': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.05.mp4',
-  '6': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.06.mp4',
-  '7': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.07.mp4',
-  '8': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.08.mp4',
-  '9': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.09.mp4',
+  '2': 'https://github.com/dubaiincairo/dubaiincairo/releases/download/v-odoo-training-videos/Odoo.s.Video.02.mp4',
+  '3': 'https://github.com/dubaiincairo/dubaiincairo/releases/download/v-odoo-training-videos/Odoo.s.Video.03.mp4',
+  '4': 'https://github.com/dubaiincairo/dubaiincairo/releases/download/v-odoo-training-videos/Odoo.s.Video.04.mp4',
+  '5': 'https://github.com/dubaiincairo/dubaiincairo/releases/download/v-odoo-training-videos/Odoo.s.Video.05.mp4',
+  '6': 'https://github.com/dubaiincairo/dubaiincairo/releases/download/v-odoo-training-videos/Odoo.s.Video.06.mp4',
+  '7': 'https://github.com/dubaiincairo/dubaiincairo/releases/download/v-odoo-training-videos/Odoo.s.Video.07.mp4',
+  '8': 'https://github.com/dubaiincairo/dubaiincairo/releases/download/v-odoo-training-videos/Odoo.s.Video.08.mp4',
+  '9': 'https://github.com/dubaiincairo/dubaiincairo/releases/download/v-odoo-training-videos/Odoo.s.Video.09.mp4',
 };
 
 // GitHub answers with a redirect to its file host, and with one more when the
