@@ -7,10 +7,13 @@ import {
 } from "@/lib/cookieConsent";
 import { useMotionPref } from "@/lib/animations";
 import { useSiteContent } from "@/hooks/useSiteContent";
+import { DEFAULT_WHATSAPP_PHONE, WHATSAPP_QUICK_REPLIES, whatsappUrl } from "@/lib/whatsapp";
 
 // Bump this when the teaser copy changes so existing visitors who dismissed
 // the previous version see the new bubble again.
 const DISMISS_KEY = "wa_teaser_dismissed_v2";
+
+const TEASER_DELAY_MS = 6000;
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
   <svg
@@ -27,27 +30,28 @@ const WhatsAppButton = () => {
   const { get } = useSiteContent();
   const [open, setOpen] = useState(false);
   const [showTeaser, setShowTeaser] = useState(false);
-  const [consentPending, setConsentPending] = useState(false);
+  const [consentPending, setConsentPending] = useState(true);
   const { shouldReduce } = useMotionPref();
   const panelRef = useRef<HTMLDivElement>(null);
 
   // ── CMS-driven copy ──────────────────────────────────────────────────────
-  const phone        = get("wa_phone",         "201225250554").replace(/[^\d]/g, "");
+  const phone        = get("wa_phone",         DEFAULT_WHATSAPP_PHONE);
   const teaserTitle  = get("wa_teaser_title",  "👋 Hi! Let's start a conversation");
   const teaserCta    = get("wa_teaser_cta",    "Tap to chat →");
   const headerName   = get("wa_header_name",   "Dubai in Cairo");
   const headerStatus = get("wa_header_status", "Typically replies within 1 hour");
   const openerText   = get("wa_opener_text",   "👋 Hi there! How can we help you today?");
   const openerHint   = get("wa_opener_hint",   "Pick one below");
-  const footerNote   = get("wa_footer_note",   "Picks open WhatsApp with the message ready to send");
+  const openLabel    = get("wa_open_label",    "Write your own message");
+  const footerNote   = get("wa_footer_note",   "Opens WhatsApp with your message ready to send");
   const ariaOpen     = get("wa_aria_open",     "Open WhatsApp chat");
   const ariaClose    = get("wa_aria_close",    "Close WhatsApp chat");
   const ariaDismiss  = get("wa_aria_dismiss",  "Dismiss");
 
-  const quickReplies = [1, 2, 3, 4]
-    .map((n) => ({
-      label:   get(`wa_reply_${n}_label`,   ""),
-      message: get(`wa_reply_${n}_message`, ""),
+  const quickReplies = WHATSAPP_QUICK_REPLIES
+    .map((reply, i) => ({
+      label:   get(`wa_reply_${i + 1}_label`,   reply.label),
+      message: get(`wa_reply_${i + 1}_message`, reply.message),
     }))
     .filter((r) => r.label && r.message);
 
@@ -62,13 +66,14 @@ const WhatsAppButton = () => {
     return () => window.removeEventListener(COOKIE_CONSENT_EVENT, sync);
   }, []);
 
-  // Reveal the teaser bubble shortly after the page paints — unless the visitor
-  // has already dismissed it in this browser session.
+  // Reveal the teaser bubble once the visitor has had time to look around and
+  // has answered the cookie banner, so only one of the two is open at a time.
+  // It stays away for the session after being dismissed.
   useEffect(() => {
-    if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
-    const t = setTimeout(() => setShowTeaser(true), 1200);
+    if (consentPending || sessionStorage.getItem(DISMISS_KEY) === "1") return;
+    const t = setTimeout(() => setShowTeaser(true), TEASER_DELAY_MS);
     return () => clearTimeout(t);
-  }, []);
+  }, [consentPending]);
 
   // Close the conversation panel on Escape or outside-click
   useEffect(() => {
@@ -93,8 +98,7 @@ const WhatsAppButton = () => {
   };
 
   const send = (message: string) => {
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(whatsappUrl(phone, message), "_blank", "noopener,noreferrer");
     setOpen(false);
   };
 
@@ -146,7 +150,7 @@ const WhatsAppButton = () => {
                 <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-card border border-border px-4 py-2.5 shadow-sm">
                   <p className="text-sm text-foreground leading-relaxed">{openerText}</p>
                   {openerHint && (
-                    <p className="text-[10px] text-muted-foreground/70 mt-1">{openerHint}</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">{openerHint}</p>
                   )}
                 </div>
               </div>
@@ -163,6 +167,16 @@ const WhatsAppButton = () => {
                     {r.label}
                   </button>
                 ))}
+                <a
+                  href={whatsappUrl(phone)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] text-black text-sm font-semibold hover:brightness-105 transition"
+                >
+                  <WhatsAppIcon className="w-4 h-4 fill-black" />
+                  {openLabel}
+                </a>
               </div>
             </div>
 
@@ -202,7 +216,7 @@ const WhatsAppButton = () => {
               type="button"
               onClick={dismissTeaser}
               aria-label={ariaDismiss}
-              className="px-2 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors border-l border-border"
+              className="w-10 shrink-0 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors border-l border-border"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -222,7 +236,6 @@ const WhatsAppButton = () => {
         {!open && (
           <>
             <span className="absolute inset-0 rounded-full bg-[#25D366] opacity-30 animate-ping pointer-events-none" />
-            <span className="absolute inset-0 rounded-full bg-[#25D366] opacity-20 animate-ping pointer-events-none [animation-delay:0.5s]" />
           </>
         )}
         <span

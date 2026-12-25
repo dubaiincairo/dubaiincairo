@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ChevronDown,
@@ -17,7 +17,9 @@ import {
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import PageTransition from "@/components/PageTransition";
 import { useSEO } from "@/hooks/useSEO";
-import { fadeUp, staggerContainer, cardFadeUp, viewportOnce } from "@/lib/animations";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { fadeUp, viewportOnce } from "@/lib/animations";
+import { DEFAULT_WHATSAPP_PHONE, whatsappUrl } from "@/lib/whatsapp";
 
 /* ─────────────────────────── data ─────────────────────────── */
 
@@ -45,15 +47,15 @@ const CATEGORIES = [
       },
       {
         q: "What makes Dubai in Cairo different from other Egyptian digital agencies?",
-        a: "Three things, and they compound.\n\nFirst, we operate as a 100% digital company with no rent and no idle physical overhead, which means the budget our clients pay flows directly into talent and tools rather than office leases.\n\nSecond, we have built an AI-augmented production system that lets a lean specialist team deliver the output of a much larger traditional agency, using 20+ AI tools embedded in real workflows.\n\nThird, our flexible talent model lets us pull in senior specialists who already hold full-time roles at top regional agencies, giving clients access to expertise that would otherwise cost three to five times more if hired full-time.\n\nThe combination is what produces the price-to-quality ratio we are known for.",
+        a: "Three things, and they compound.\n\nFirst, we run lean. Production and collaboration happen digitally, so the budget our clients pay flows into talent and tools rather than overhead.\n\nSecond, we have built an AI-augmented production system that lets a lean specialist team deliver the output of a much larger traditional agency, using 20+ AI tools embedded in real workflows.\n\nThird, our flexible talent model lets us pull in senior specialists who already hold full-time roles at top regional agencies, giving clients access to expertise that would otherwise cost three to five times more if hired full-time.\n\nThe combination is what produces the price-to-quality ratio we are known for.",
       },
       {
         q: "Who is the founder and CEO?",
-        a: "Abdullah Hassan Al-Fawali is the Founder and CEO. His background is deliberately hybrid: a BSc in Mechatronics Engineering and Robotics Technology from the Arab Academy for Science, Technology and Maritime Transport, paired with an MBA in Business Administration and Marketing. That engineering-meets-business profile is reflected in how the agency operates: systems-thinking applied to creative work.\n\nHe brings 10+ years of hands-on experience, has completed 50+ specialized training programs, and holds active memberships in the Egyptian Engineers Syndicate, the Arab Engineers Syndicate, and the Egyptian Traders Syndicate.",
+        a: "Abdalla Hassan Elfouly is the Founder and CEO. His background is deliberately hybrid: a BSc in Mechatronics Engineering and Robotics Technology from the Arab Academy for Science, Technology and Maritime Transport, paired with an MBA in Business Administration and Marketing. That engineering-meets-business profile is reflected in how the agency operates: systems-thinking applied to creative work.\n\nHe brings 10+ years of hands-on experience, has completed 50+ specialized training programs, and holds active memberships in the Egyptian Engineers Syndicate, the Arab Engineers Syndicate, and the Egyptian Traders Syndicate.",
       },
       {
         q: "Is Dubai in Cairo a legally registered company?",
-        a: "Yes, fully and transparently. We operate as Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC, registered under Commercial Registration No. 163772 issued by the General Authority for Investment and Free Zones in Cairo.\n\nOur licensed activities cover digital marketing services, e-commerce facilitation, and telecommunications. We are members of the Information Technology Industry Chamber under No. 4568, hold Tax Registration 168-625-168 with the Cairo Companies office, and operate from 100 Al-Mirgani Street, Abu Dhabi Bank Tower, 1st Floor, Heliopolis, Cairo.\n\nEvery detail is provided on request, because trust starts with paperwork.",
+        a: "Yes, fully and transparently. We operate as Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC, registered under Commercial Registration No. 163772 issued by the General Authority for Investment and Free Zones in Cairo.\n\nOur licensed activities cover digital marketing services, e-commerce facilitation, and telecommunications. We are members of the Information Technology Industry Chamber under No. 4568, hold Tax Registration No. 625-626-168, and operate from 100 Al-Mirghany Street, First Abu Dhabi Bank Building, 4th Floor, Heliopolis, Cairo.\n\nEvery detail is provided on request, because trust starts with paperwork.",
       },
     ],
   },
@@ -246,11 +248,11 @@ const CATEGORIES = [
       },
       {
         q: "What currencies do you accept?",
-        a: "We accept payments in both Egyptian Pounds (EGP) and US Dollars (USD), with bank accounts in three major Egyptian banks structured to handle either currency.",
+        a: "We accept payments in both Egyptian Pounds (EGP) and US Dollars (USD), by bank transfer to the company's corporate accounts in Egypt.",
       },
       {
-        q: "What are your bank account details for payments?",
-        a: "We hold corporate accounts at three banks.\n\nAt Arab African International Bank, Arkan Plaza branch in Sheikh Zayed, our account number is 1144817810010201 with IBAN EG730057028001144817810010201, accepting USD and EGP.\n\nAt National Bank of Egypt, Smart Village branch in 6th of October, our account number is 1923071255410401013 with IBAN EG410003019230712554104010130, also accepting USD and EGP.\n\nAt Commercial International Bank, Arkan Plaza branch in Sheikh Zayed, our account number is 100059074754 with IBAN EG160010026000001000059074754, accepting USD only.",
+        q: "How do we get your bank details for a payment?",
+        a: "The account details are printed on the official invoice we send you, in the company's registered name. We do not publish them online, and we never change them by email or chat.\n\nIf you receive a message with different bank details, do not pay. Call us on the number shown on this website and we will confirm the correct account.",
       },
       {
         q: "Do you sign formal contracts with clients?",
@@ -285,11 +287,11 @@ const CATEGORIES = [
       },
       {
         q: "What happens if we are not satisfied with the delivered work?",
-        a: "Quality is enforced through multiple internal review stages before anything reaches you, which is why dissatisfaction is genuinely rare.\n\nWhen it does happen, the resolution is direct: if a deliverable does not meet the agreed brief, we revise it at no additional cost within scope. We are not interested in defending bad work. We are interested in building the kind of long-term relationships that have produced repeat engagements across four years and dozens of clients. Reputation in this industry is built one deliverable at a time, and we operate accordingly.",
+        a: "Quality is enforced through multiple internal review stages before anything reaches you, which is why dissatisfaction is genuinely rare.\n\nWhen it does happen, the resolution is direct: if a deliverable does not meet the agreed brief, we revise it at no additional cost within scope. We are not interested in defending bad work. We are interested in building the kind of long-term relationships that have produced repeat engagements across six years and dozens of clients. Reputation in this industry is built one deliverable at a time, and we operate accordingly.",
       },
       {
         q: "Do you work with clients outside Cairo or outside Egypt?",
-        a: "Yes. As a 100% digital agency, geography is not a constraint. It is one of the structural reasons we exist.\n\nWe serve clients across Egypt and work regularly with international brands operating in the Egyptian and regional markets. Remote collaboration is not a workaround. It is how the company was designed from day one, which means it works seamlessly rather than as an afterthought.",
+        a: "Yes. We work digitally end to end, so geography is not a constraint. It is one of the structural reasons we exist.\n\nWe serve clients across Egypt and work regularly with international brands operating in the Egyptian and regional markets. Remote collaboration is not a workaround. It is how the company was designed from day one, which means it works seamlessly rather than as an afterthought.",
       },
       {
         q: "Do you sign NDAs to protect our business information?",
@@ -299,9 +301,20 @@ const CATEGORIES = [
   },
 ];
 
+const FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: CATEGORIES.flatMap((c) => c.questions).map(({ q, a }) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
+
 /* ─────────────────────────── component ─────────────────────────── */
 
 const FAQ = () => {
+  const { get } = useSiteContent();
   useSEO({
     titleKey: "seo_faq_title",
     descriptionKey: "seo_faq_description",
@@ -312,11 +325,10 @@ const FAQ = () => {
       { name: "Home", path: "/" },
       { name: "FAQ", path: "/faq" },
     ],
+    jsonLd: FAQ_SCHEMA,
   });
 
   const [activeCategory, setActiveCategory] = useState(CATEGORIES[0].id);
-
-  const current = CATEGORIES.find((c) => c.id === activeCategory)!;
 
   return (
     <PageTransition>
@@ -372,7 +384,7 @@ const FAQ = () => {
                 whileInView="visible"
                 viewport={viewportOnce}
               >
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-3 px-1">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3 px-1">
                   Categories
                 </p>
                 <nav aria-label="FAQ categories" className="flex flex-row lg:flex-col gap-1 flex-wrap">
@@ -381,6 +393,8 @@ const FAQ = () => {
                     return (
                       <button
                         key={id}
+                        type="button"
+                        aria-pressed={isActive}
                         onClick={() => setActiveCategory(id)}
                         className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-sm transition-all duration-200 ${
                           isActive
@@ -388,7 +402,7 @@ const FAQ = () => {
                             : "text-muted-foreground hover:text-foreground hover:bg-muted/40 border border-transparent"
                         }`}
                       >
-                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground/60"}`} />
+                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
                         <span className="leading-tight">{label}</span>
                       </button>
                     );
@@ -398,80 +412,55 @@ const FAQ = () => {
 
               {/* ── Questions accordion ── */}
               <div className="flex-1 min-w-0">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeCategory}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {/* Category header */}
+                {/* Every category and answer is in the page, hidden until chosen,
+                    so search engines can read all of them. */}
+                {CATEGORIES.map(({ id, label, Icon, questions }) => (
+                  <section key={id} aria-labelledby={`faq-${id}`} hidden={id !== activeCategory}>
                     <div className="flex items-center gap-3 mb-6">
                       <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <current.Icon className="w-4 h-4 text-primary" />
+                        <Icon aria-hidden="true" className="w-4 h-4 text-primary" />
                       </div>
-                      <h2 className="text-xl font-display font-bold text-foreground">
-                        {current.label}
+                      <h2 id={`faq-${id}`} className="text-xl font-display font-bold text-foreground">
+                        {label}
                       </h2>
-                      <span className="ml-auto text-xs text-muted-foreground/60 font-medium">
-                        {current.questions.length} questions
+                      <span className="ml-auto text-xs text-muted-foreground font-medium">
+                        {questions.length} questions
                       </span>
                     </div>
 
-                    <motion.div
-                      variants={staggerContainer}
-                      initial="hidden"
-                      animate="visible"
-                    >
-                      <AccordionPrimitive.Root
-                        type="single"
-                        collapsible
-                        className="space-y-3"
-                      >
-                        {current.questions.map((item, i) => (
-                          <motion.div key={i} variants={cardFadeUp}>
-                            <AccordionPrimitive.Item
-                              value={String(i)}
-                              className="glass-card rounded-xl overflow-hidden border border-border data-[state=open]:border-primary/40 transition-colors duration-300"
-                            >
-                              <AccordionPrimitive.Header>
-                                <AccordionPrimitive.Trigger className="w-full flex items-start gap-4 px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl group cursor-pointer [&[data-state=open]_.faq-q]:text-primary [&[data-state=open]>div>.chevron]:rotate-180">
-                                  <span className="shrink-0 mt-0.5 w-6 h-6 rounded-md bg-primary/10 text-primary text-[11px] font-bold font-display flex items-center justify-center">
-                                    {String(i + 1).padStart(2, "0")}
-                                  </span>
+                    <AccordionPrimitive.Root type="single" collapsible className="space-y-3">
+                      {questions.map((item, i) => (
+                        <AccordionPrimitive.Item
+                          key={item.q}
+                          value={item.q}
+                          className="glass-card rounded-xl overflow-hidden border border-border data-[state=open]:border-primary/40 transition-colors duration-300"
+                        >
+                          <AccordionPrimitive.Header>
+                            <AccordionPrimitive.Trigger className="w-full flex items-start gap-4 px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl cursor-pointer [&[data-state=open]_.faq-q]:text-primary [&[data-state=open]>svg]:rotate-180">
+                              <span className="shrink-0 mt-0.5 w-6 h-6 rounded-md bg-primary/10 text-primary text-[11px] font-bold font-display flex items-center justify-center">
+                                {String(i + 1).padStart(2, "0")}
+                              </span>
+                              <span className="faq-q flex-1 font-display font-semibold text-sm md:text-base text-foreground transition-colors duration-200 leading-snug pr-2">
+                                {item.q}
+                              </span>
+                              <ChevronDown aria-hidden="true" className="shrink-0 mt-0.5 h-4 w-4 text-muted-foreground transition-transform duration-300" />
+                            </AccordionPrimitive.Trigger>
+                          </AccordionPrimitive.Header>
 
-                                  <span className="faq-q flex-1 font-display font-semibold text-sm md:text-base text-foreground transition-colors duration-200 leading-snug pr-2">
-                                    {item.q}
-                                  </span>
-
-                                  <div className="shrink-0 mt-0.5">
-                                    <ChevronDown className="chevron h-4 w-4 text-muted-foreground transition-transform duration-300" />
-                                  </div>
-                                </AccordionPrimitive.Trigger>
-                              </AccordionPrimitive.Header>
-
-                              <AccordionPrimitive.Content className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-                                <div className="px-5 pb-5 pt-0 border-t border-border/60">
-                                  <div className="mt-4 space-y-3">
-                                    {item.a.split("\n\n").map((para, pi) => (
-                                      <p
-                                        key={pi}
-                                        className="text-muted-foreground text-sm leading-relaxed"
-                                      >
-                                        {para}
-                                      </p>
-                                    ))}
-                                  </div>
-                                </div>
-                              </AccordionPrimitive.Content>
-                            </AccordionPrimitive.Item>
-                          </motion.div>
-                        ))}
-                      </AccordionPrimitive.Root>
-                    </motion.div>
-                  </motion.div>
-                </AnimatePresence>
+                          <AccordionPrimitive.Content forceMount className="overflow-hidden data-[state=closed]:hidden data-[state=open]:animate-accordion-down">
+                            <div className="mx-5 mb-5 border-t border-border/60 pt-4 space-y-3">
+                              {item.a.split("\n\n").map((para) => (
+                                <p key={para} className="text-muted-foreground text-sm leading-relaxed">
+                                  {para}
+                                </p>
+                              ))}
+                            </div>
+                          </AccordionPrimitive.Content>
+                        </AccordionPrimitive.Item>
+                      ))}
+                    </AccordionPrimitive.Root>
+                  </section>
+                ))}
               </div>
             </div>
           </div>
@@ -504,7 +493,9 @@ const FAQ = () => {
                 business day.
               </p>
               <a
-                href="https://wa.me/201000000000"
+                href={whatsappUrl(get("wa_phone", DEFAULT_WHATSAPP_PHONE))}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-7 py-3.5 bg-primary text-primary-foreground font-display font-semibold rounded-lg hover:brightness-110 transition-all glow-gold shimmer-btn text-sm"
               >
                 Contact Us on WhatsApp

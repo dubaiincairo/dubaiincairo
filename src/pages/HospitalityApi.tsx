@@ -162,6 +162,10 @@ const HospitalityApi = () => {
     description:
       "An automated financial connector that bridges any hotel PMS to Odoo 19 Accounting — real-time invoicing, payments, reconciliation, and e-invoicing readiness, with full multi-property support.",
     canonical: "/hospitalityapi",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "Hospitality API", path: "/hospitalityapi" },
+    ],
   });
 
   const videoTitle = get("hosp_video_title", "User Guide: New Hospitality Dashboard");

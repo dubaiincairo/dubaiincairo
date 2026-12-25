@@ -1,27 +1,17 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ChevronDown, Mail, Briefcase, Globe, TrendingUp, Cpu } from "lucide-react";
 import { useSEO } from "@/hooks/useSEO";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { supabase } from "@/integrations/supabase/client";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { fadeUp, staggerContainer, cardFadeUp, viewportOnce } from "@/lib/animations";
 import PageTransition from "@/components/PageTransition";
-import ApplyModal from "@/components/ApplyModal";
 import { RichText } from "@/components/ui/rich-text";
 import AnimatedUnderline from "@/components/ui/animated-underline";
+import { loadJobs, usePublicList } from "@/lib/publicData";
 
-type Job = {
-  id: string;
-  title: string;
-  role_overview: string | null;
-  responsibilities: string | null;
-  requirements: string | null;
-  notes: string | null;
-  experience: string | null;
-  sort_order: number | null;
-};
+const ApplyModal = lazy(() => import("@/components/ApplyModal"));
 
 const WHY_ICONS = [Globe, Cpu, TrendingUp, Briefcase];
 
@@ -35,7 +25,7 @@ const parseList = (text: string | null): string[] => {
 
 const Careers = () => {
   const { get } = useSiteContent();
-  const [jobs, setJobs] = useState<Job[]>([]);
+  const { data: jobs, failed } = usePublicList("jobs", loadJobs);
 
   useSEO({
     titleKey: "seo_careers_title",
@@ -48,24 +38,9 @@ const Careers = () => {
       { name: "Careers", path: "/careers" },
     ],
   });
-  const [loading, setLoading] = useState(true);
   const [applyJob, setApplyJob] = useState<{ id: string; title: string } | null>(null);
 
-  useEffect(() => {
-    supabase
-      .from("job_listings")
-      .select(
-        "id,title,role_overview,responsibilities,requirements,notes,experience,sort_order"
-      )
-      .eq("published", true)
-      .order("sort_order", { ascending: true })
-      .then(({ data }) => {
-        if (data) setJobs(data as Job[]);
-        setLoading(false);
-      });
-  }, []);
-
-  const applyEmail = get("careers_apply_email", "careers@dubaicairo.com");
+  const applyEmail = get("careers_apply_email", "info@dubaiincairo.com");
   const applySubject = get("careers_apply_subject", "[Position Title] – Your Name");
 
   return (
@@ -240,8 +215,13 @@ const Careers = () => {
           </motion.div>
 
           <div className="max-w-4xl mx-auto">
-          {loading ? (
-            <div className="flex justify-center py-20">
+          {failed && !jobs ? (
+            <p role="alert" className="py-20 text-center text-muted-foreground">
+              The open positions didn't load. Reload the page, or send your CV to{" "}
+              <a href={`mailto:${applyEmail}`} className="text-primary underline">{applyEmail}</a>.
+            </p>
+          ) : !jobs ? (
+            <div className="flex justify-center py-20" role="status" aria-label="Loading open positions">
               <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
             </div>
           ) : jobs.length === 0 ? (
@@ -288,7 +268,7 @@ const Careers = () => {
                               )}
                             </div>
                             {job.notes && (
-                              <p className="text-[11px] text-primary/60 mt-0.5 font-medium">
+                              <p className="text-[11px] text-primary/80 mt-0.5 font-medium">
                                 {job.notes}
                               </p>
                             )}
@@ -298,10 +278,9 @@ const Careers = () => {
 
                         {/* Apply Now — sibling to trigger */}
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setApplyJob({ id: job.id, title: job.title });
-                          }}
+                          type="button"
+                          aria-label={`Apply for ${job.title}`}
+                          onClick={() => setApplyJob({ id: job.id, title: job.title })}
                           className="shrink-0 px-4 py-2 bg-primary text-primary-foreground font-display font-semibold text-xs rounded-lg hover:brightness-110 transition-all shimmer-btn hidden sm:inline-flex items-center gap-1.5"
                         >
                           Apply Now
@@ -309,11 +288,11 @@ const Careers = () => {
                       </AccordionPrimitive.Header>
 
                       {/* ── Expanded content ── */}
-                      <AccordionPrimitive.Content className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+                      <AccordionPrimitive.Content forceMount className="overflow-hidden text-sm data-[state=closed]:hidden data-[state=open]:animate-accordion-down">
                         <div className="px-5 pb-6 pt-0 border-t border-border/60 space-y-5">
                           {job.role_overview && (
                             <div className="mt-4">
-                              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-primary mb-2">
+                              <h4 className="text-[11px] font-semibold uppercase tracking-widest text-primary mb-2">
                                 Role Overview
                               </h4>
                               <p className="text-muted-foreground text-sm leading-relaxed">
@@ -324,7 +303,7 @@ const Careers = () => {
 
                           {parseList(job.responsibilities).length > 0 && (
                             <div>
-                              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-primary mb-2">
+                              <h4 className="text-[11px] font-semibold uppercase tracking-widest text-primary mb-2">
                                 Key Responsibilities
                               </h4>
                               <ul className="space-y-1.5">
@@ -340,7 +319,7 @@ const Careers = () => {
 
                           {parseList(job.requirements).length > 0 && (
                             <div>
-                              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-primary mb-2">
+                              <h4 className="text-[11px] font-semibold uppercase tracking-widest text-primary mb-2">
                                 Requirements
                               </h4>
                               <ul className="space-y-1.5">
@@ -356,7 +335,7 @@ const Careers = () => {
 
                           {/* Preferred Qualifications */}
                           <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
-                            <h4 className="text-[10px] font-semibold uppercase tracking-widest text-primary mb-1.5">
+                            <h4 className="text-[11px] font-semibold uppercase tracking-widest text-primary mb-1.5">
                               {get("careers_pref_title", "Preferred Qualifications")}
                             </h4>
                             <ul className="space-y-1">
@@ -374,6 +353,8 @@ const Careers = () => {
                           {/* Mobile Apply button */}
                           <div className="sm:hidden pt-1">
                             <button
+                              type="button"
+                              aria-label={`Apply for ${job.title}`}
                               onClick={() => setApplyJob({ id: job.id, title: job.title })}
                               className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-display font-semibold text-sm rounded-lg hover:brightness-110 transition-all"
                             >
@@ -420,7 +401,7 @@ const Careers = () => {
             />
 
             <a
-              href={`mailto:${applyEmail}?subject=Application – ${applySubject}`}
+              href={`mailto:${applyEmail}?subject=${encodeURIComponent(`Application – ${applySubject}`)}`}
               className="inline-flex items-center gap-2 px-7 py-3.5 bg-primary text-primary-foreground font-display font-semibold rounded-lg hover:brightness-110 transition-all glow-gold shimmer-btn text-sm"
             >
               <Mail className="w-4 h-4" />
@@ -440,11 +421,9 @@ const Careers = () => {
 
       {/* ── Apply Modal ──────────────────────────────────────────────────── */}
       {applyJob && (
-        <ApplyModal
-          jobId={applyJob.id}
-          jobTitle={applyJob.title}
-          onClose={() => setApplyJob(null)}
-        />
+        <Suspense fallback={null}>
+          <ApplyModal jobId={applyJob.id} jobTitle={applyJob.title} onClose={() => setApplyJob(null)} />
+        </Suspense>
       )}
 
       </main>

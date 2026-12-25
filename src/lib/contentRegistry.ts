@@ -1,3 +1,5 @@
+import { DEFAULT_WHATSAPP_PHONE, WHATSAPP_QUICK_REPLIES } from "@/lib/whatsapp";
+
 // Central registry of ALL editable content keys on the website.
 // The admin panel uses this as source of truth — fields appear even if not yet in DB.
 
@@ -6,11 +8,12 @@ export interface ContentField {
   key: string;
   label: string;
   defaultValue: string;
+  type?: "upload";
 }
 
 export const sectionOrder = [
   "nav", "hero", "stats", "about", "edges", "values", "services",
-  "founder", "clients", "tech", "legal", "contact", "google", "odoo", "zoho", "footer", "seo",
+  "founder", "clients", "tech", "legal", "contact", "google", "odoo", "zoho", "footer", "whatsapp", "seo",
 ];
 
 export const sectionLabels: Record<string, string> = {
@@ -30,6 +33,7 @@ export const sectionLabels: Record<string, string> = {
   odoo: "Odoo Partner Page",
   zoho: "Zoho Partner Page",
   footer: "Footer",
+  whatsapp: "WhatsApp Chat",
   seo: "SEO & Sitelinks Metadata",
 };
 
@@ -38,11 +42,15 @@ export const contentRegistry: ContentField[] = [
   { section: "nav", key: "nav_brand_1", label: "Brand Word 1", defaultValue: "Dubai" },
   { section: "nav", key: "nav_brand_2", label: "Brand Word 2 (connector)", defaultValue: "in" },
   { section: "nav", key: "nav_brand_3", label: "Brand Word 3", defaultValue: "Cairo" },
-  { section: "nav", key: "nav_link_1", label: "Nav Link 1", defaultValue: "About" },
-  { section: "nav", key: "nav_link_2", label: "Nav Link 2", defaultValue: "Services" },
-  { section: "nav", key: "nav_link_3", label: "Nav Link 3", defaultValue: "Our Work" },
-  { section: "nav", key: "nav_link_4", label: "Nav Link 4", defaultValue: "Team" },
-  { section: "nav", key: "nav_link_5", label: "Nav Link 5", defaultValue: "Contact" },
+  { section: "nav", key: "nav_link_home", label: "Home", defaultValue: "Home" },
+  { section: "nav", key: "nav_link_services", label: "Services Menu", defaultValue: "Services" },
+  { section: "nav", key: "nav_link_cases", label: "Case Studies", defaultValue: "Case Studies" },
+  { section: "nav", key: "nav_link_partnerships", label: "Partnerships Menu", defaultValue: "Partnerships" },
+  { section: "nav", key: "nav_link_company", label: "Company Menu", defaultValue: "Company" },
+  { section: "nav", key: "nav_link_studios", label: "Studios", defaultValue: "Studios" },
+  { section: "nav", key: "nav_link_tech", label: "Technology", defaultValue: "Technology" },
+  { section: "nav", key: "nav_link_careers", label: "Careers", defaultValue: "Careers" },
+  { section: "nav", key: "nav_link_faq", label: "FAQ", defaultValue: "FAQ" },
   { section: "nav", key: "nav_cta", label: "Nav CTA Button", defaultValue: "Get Started" },
 
   // ── Hero ──
@@ -151,7 +159,9 @@ export const contentRegistry: ContentField[] = [
 
   // ── Footer ──
   { section: "footer", key: "footer_tagline", label: "Footer Tagline", defaultValue: "From Dubai to Cairo, we transferred the scope, the challenges, and the quality." },
-  { section: "footer", key: "footer_copyright", label: "Copyright Text", defaultValue: "© 2025 Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC · All Rights Reserved" },
+  { section: "footer", key: "footer_copyright", label: "Copyright Text", defaultValue: "© Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC · All Rights Reserved" },
+  { section: "footer", key: "footer_phone_1", label: "Phone 1 (Egypt)", defaultValue: "+20 120 200 0068" },
+  { section: "footer", key: "footer_phone_2", label: "Phone 2 (Saudi Arabia)", defaultValue: "+966 59 597 9064" },
 
   // ── SEO & Sitelinks ──
   { section: "seo", key: "seo_home_title", label: "Home: Page Title", defaultValue: "Dubai in Cairo LLC — Digital Marketing and eBusiness Consultancy" },
@@ -179,8 +189,12 @@ export const contentRegistry: ContentField[] = [
   { section: "contact", key: "contact_service_label", label: "Service Label", defaultValue: "Service of interest" },
   { section: "contact", key: "contact_trust_1", label: "Trust 1", defaultValue: "Response within 24 hours" },
   { section: "contact", key: "contact_trust_2", label: "Trust 2", defaultValue: "Free consultation call" },
+  { section: "contact", key: "contact_trust_3", label: "Trust 3", defaultValue: "Transparent pricing" },
+  { section: "contact", key: "contact_company_label", label: "Company Field Label", defaultValue: "Company" },
+  { section: "contact", key: "contact_company_placeholder", label: "Company Placeholder", defaultValue: "Company name" },
 
   // ── Founder (moved from Sanity) ──
+  { section: "founder", key: "founder_calendly_url", label: "Booking Link (empty hides the button)", defaultValue: "" },
   { section: "founder", key: "founder_cta_label", label: "Cta Label", defaultValue: "Reserve a Consultation" },
   { section: "founder", key: "founder_name", label: "Name", defaultValue: "Abdalla Hassan Elfouly" },
 
@@ -220,4 +234,22 @@ export const contentRegistry: ContentField[] = [
   { section: "zoho", key: "zoho_suite_4_title", label: "Suite 4 Title", defaultValue: "Zoho Desk" },
   { section: "zoho", key: "zoho_suite_5_title", label: "Suite 5 Title", defaultValue: "Zoho Projects" },
   { section: "zoho", key: "zoho_suite_6_title", label: "Suite 6 Title", defaultValue: "Zoho One" },
+
+  // ── WhatsApp chat ──
+  { section: "whatsapp", key: "wa_phone", label: "WhatsApp Number (with country code)", defaultValue: DEFAULT_WHATSAPP_PHONE },
+  { section: "whatsapp", key: "wa_teaser_title", label: "Teaser Text", defaultValue: "👋 Hi! Let's start a conversation" },
+  { section: "whatsapp", key: "wa_teaser_cta", label: "Teaser Link", defaultValue: "Tap to chat →" },
+  { section: "whatsapp", key: "wa_header_name", label: "Name", defaultValue: "Dubai in Cairo" },
+  { section: "whatsapp", key: "wa_header_status", label: "Reply Time", defaultValue: "Typically replies within 1 hour" },
+  { section: "whatsapp", key: "wa_opener_text", label: "Greeting", defaultValue: "👋 Hi there! How can we help you today?" },
+  { section: "whatsapp", key: "wa_opener_hint", label: "Hint", defaultValue: "Pick one below" },
+  ...WHATSAPP_QUICK_REPLIES.flatMap(({ label, message }, i) => [
+    { section: "whatsapp", key: `wa_reply_${i + 1}_label`, label: "Button", defaultValue: label },
+    { section: "whatsapp", key: `wa_reply_${i + 1}_message`, label: "Message It Writes", defaultValue: message },
+  ]),
+  { section: "whatsapp", key: "wa_open_label", label: "Open WhatsApp Button", defaultValue: "Write your own message" },
+  { section: "whatsapp", key: "wa_footer_note", label: "Footer Note", defaultValue: "Opens WhatsApp with your message ready to send" },
+  { section: "whatsapp", key: "wa_aria_open", label: "Open Button (screen readers)", defaultValue: "Open WhatsApp chat" },
+  { section: "whatsapp", key: "wa_aria_close", label: "Close Button (screen readers)", defaultValue: "Close WhatsApp chat" },
+  { section: "whatsapp", key: "wa_aria_dismiss", label: "Dismiss Button (screen readers)", defaultValue: "Dismiss" },
 ];

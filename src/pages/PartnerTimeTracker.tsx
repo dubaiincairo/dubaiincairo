@@ -352,10 +352,10 @@ const PartnerTimeTracker = () => {
           </div>
 
           <div className="flex items-center gap-4 text-muted-foreground">
-            <Link to="/portal" className="hover:text-primary transition-colors flex items-center gap-1">
+            <a href="/portal/login" className="hover:text-primary transition-colors flex items-center gap-1">
               <BookOpen className="w-3 h-3" />
               <span>{isRtl ? "أدلة العمليات المعتمدة" : "Client Deliverables (SOPs)"}</span>
-            </Link>
+            </a>
             <span>·</span>
             <Link to="/" className="hover:text-primary transition-colors">
               {isRtl ? "الموقع الرئيسي" : "Main Website"}
@@ -374,7 +374,7 @@ const PartnerTimeTracker = () => {
               <span className="text-gradient-gold tracking-tight">
                 {isRtl ? "دبي في القاهرة" : "Dubai in Cairo"}
               </span>
-              <span className="hidden sm:inline text-muted-foreground/60 font-normal">|</span>
+              <span className="hidden sm:inline text-muted-foreground font-normal">|</span>
               <span className="hidden sm:inline text-xs text-muted-foreground font-medium">
                 {isRtl ? "بوابة الشركاء والعمليات" : "Operations Desk"}
               </span>
@@ -648,7 +648,7 @@ const PartnerTimeTracker = () => {
                               ) : (
                                 <Plus
                                   aria-hidden="true"
-                                  className="w-3.5 h-3.5 text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                                  className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
                                 />
                               )}
                             </button>

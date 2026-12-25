@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { getInitialData } from "@/lib/initialData";
+import { loadContent } from "@/lib/publicData";
 
 // Content is sourced from the Supabase `site_content` table, edited via
 // /admin. Clearing a field there (saving "") collapses to the code-level
@@ -44,61 +45,80 @@ const writeCache = (map: ContentMap) => {
   }
 };
 
+const sameContent = (a: ContentMap, b: ContentMap) => {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
+};
+
 export const SiteContentProvider = ({ children }: { children: ReactNode }) => {
   const [supabaseMap, setSupabaseMap] = useState<ContentMap>({});
   const [supabaseLoaded, setSupabaseLoaded] = useState(false);
-  const [content, setContent] = useState<ContentMap>(() => readCache());
-  const [loading, setLoading] = useState<boolean>(() => Object.keys(readCache()).length === 0);
+  // Pages written at build time carry their own copy of the content. The first
+  // render must match that HTML, so the browser cache is only used without it.
+  const [content, setContent] = useState<ContentMap>(() => getInitialData()?.content ?? readCache());
+  const [loading, setLoading] = useState<boolean>(() => Object.keys(content).length === 0);
 
   // Mirror the Supabase map into state + the local cache.
   useEffect(() => {
     if (!supabaseLoaded) return;
-    setContent(supabaseMap);
+    setContent((prev) => (sameContent(prev, supabaseMap) ? prev : supabaseMap));
     writeCache(supabaseMap);
   }, [supabaseMap, supabaseLoaded]);
 
   // ── Supabase: initial fetch + realtime ──────────────────────────────────
   useEffect(() => {
-    supabase
-      .from("site_content")
-      .select("key, value")
-      .then(({ data }) => {
-        if (data) {
-          const map: ContentMap = {};
-          data.forEach((row) => (map[row.key] = row.value));
-          setSupabaseMap(map);
-          setSupabaseLoaded(true);
-        }
-        setLoading(false);
+    let active = true;
+    let unsubscribe = () => {};
+
+    loadContent()
+      .then((map) => {
+        if (!active) return;
+        setSupabaseMap(map);
+        setSupabaseLoaded(true);
+      })
+      .catch(() => {
+        // Keep the content we already have.
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
 
-    const channel = supabase
-      .channel("site_content_realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "site_content" },
-        (payload) => {
-          if (payload.eventType === "DELETE") {
-            const old = payload.old as { key?: string };
-            if (old.key) {
-              setSupabaseMap((prev) => {
-                const next = { ...prev };
-                delete next[old.key!];
-                return next;
-              });
+    import("@/integrations/supabase/client").then(({ supabase }) => {
+      if (!active) return;
+      const channel = supabase
+        .channel("site_content_realtime")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "site_content" },
+          (payload) => {
+            if (payload.eventType === "DELETE") {
+              const { key } = payload.old as { key?: string };
+              if (key) {
+                setSupabaseMap((prev) => {
+                  const next = { ...prev };
+                  delete next[key];
+                  return next;
+                });
+              }
+            } else {
+              const row = payload.new as { key: string; value: string };
+              if (row.key) {
+                setSupabaseMap((prev) => ({ ...prev, [row.key]: row.value }));
+              }
             }
-          } else {
-            const row = payload.new as { key: string; value: string };
-            if (row.key) {
-              setSupabaseMap((prev) => ({ ...prev, [row.key]: row.value }));
-            }
-          }
-        }
-      )
-      .subscribe();
+          },
+        )
+        .subscribe();
+      unsubscribe = () => {
+        supabase.removeChannel(channel);
+      };
+    }).catch(() => {
+      // Live updates are optional; the page works without them.
+    });
 
     return () => {
-      supabase.removeChannel(channel);
+      active = false;
+      unsubscribe();
     };
   }, []);
 

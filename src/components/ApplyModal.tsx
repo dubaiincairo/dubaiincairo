@@ -1,716 +1,270 @@
-import { useState, useRef, FormEvent } from "react";
-import { motion } from "framer-motion";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import {
-  X, Upload, CheckCircle2, Loader2,
-  User, MapPin, GraduationCap, FileText,
-} from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import {
-  Select, SelectContent, SelectGroup, SelectItem,
-  SelectLabel, SelectSeparator, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+import { useId, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { CheckCircle2, Loader2, Upload, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const MENA_COUNTRIES = [
-  "Egypt", "Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar",
-  "Bahrain", "Oman", "Jordan", "Lebanon", "Libya", "Tunisia", "Algeria",
-  "Morocco", "Sudan", "Iraq", "Syria", "Palestine", "Yemen",
+const COUNTRIES = [
+  "Egypt", "Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar", "Bahrain", "Oman",
+  "Jordan", "Lebanon", "Iraq", "Syria", "Palestine", "Yemen", "Sudan", "Libya", "Tunisia",
+  "Algeria", "Morocco",
 ];
 
-const OTHER_COUNTRIES = [
-  "Afghanistan", "Albania", "Angola", "Argentina", "Armenia", "Australia",
-  "Austria", "Azerbaijan", "Bangladesh", "Belarus", "Belgium", "Bolivia",
-  "Brazil", "Bulgaria", "Cambodia", "Cameroon", "Canada", "Chile", "China",
-  "Colombia", "Croatia", "Czech Republic", "Denmark", "Ecuador", "Ethiopia",
-  "Finland", "France", "Georgia", "Germany", "Ghana", "Greece", "Hungary",
-  "India", "Indonesia", "Iran", "Ireland", "Israel", "Italy", "Japan",
-  "Kazakhstan", "Kenya", "Malaysia", "Mexico", "Netherlands", "New Zealand",
-  "Nigeria", "Norway", "Pakistan", "Peru", "Philippines", "Poland",
-  "Portugal", "Romania", "Russia", "Rwanda", "Senegal", "Serbia",
-  "Singapore", "Slovakia", "South Africa", "South Korea", "Spain",
-  "Sri Lanka", "Sweden", "Switzerland", "Taiwan", "Tanzania", "Thailand",
-  "Turkey", "Uganda", "Ukraine", "United Kingdom", "United States",
-  "Uzbekistan", "Venezuela", "Vietnam", "Zimbabwe",
-].sort();
+const MAX_CV_BYTES = 5 * 1024 * 1024;
 
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
+const extension = (file: File) => file.name.split(".").pop()?.toLowerCase() ?? "";
 
-const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, "0"));
+const cvProblem = (file: File) => {
+  if (extension(file) !== "pdf") return "Choose a PDF file";
+  if (file.size > MAX_CV_BYTES) return "Choose a file smaller than 5 MB";
+  return "";
+};
 
-const THIS_YEAR = new Date().getFullYear();
-const BIRTH_YEARS = Array.from(
-  { length: THIS_YEAR - 1944 },
-  (_, i) => String(THIS_YEAR - 18 - i),
-);
-const GRAD_YEARS = Array.from(
-  { length: THIS_YEAR - 1969 },
-  (_, i) => String(THIS_YEAR - i),
-);
+const EMPTY = { firstName: "", lastName: "", email: "", mobile: "", country: "", city: "", degree: "", gradYear: "", linkedin: "" };
+type FormState = typeof EMPTY;
+type FieldName = keyof FormState | "resume";
 
-// ── Shared Styles ─────────────────────────────────────────────────────────────
+const validate = (form: FormState, resume: File | null) => {
+  const e: Partial<Record<FieldName, string>> = {};
+  if (!form.firstName.trim()) e.firstName = "Enter your first name";
+  if (!form.lastName.trim()) e.lastName = "Enter your last name";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = "Enter a valid email address";
+  if (!/^[+()\d\s-]{7,20}$/.test(form.mobile.trim())) e.mobile = "Enter a valid mobile number";
+  if (!form.country.trim()) e.country = "Enter your country";
+  if (form.gradYear && !/^(19|20)\d{2}$/.test(form.gradYear.trim())) e.gradYear = "Enter a year, such as 2024";
+  if (form.linkedin.trim() && !/^(https?:\/\/)?([\w-]+\.)?linkedin\.com\//i.test(form.linkedin.trim())) e.linkedin = "Enter a LinkedIn address";
+  if (!resume) e.resume = "Add your CV";
+  return e;
+};
 
-const inputCls =
-  "w-full bg-secondary/60 border border-border rounded-lg px-3 py-2.5 text-sm " +
-  "text-foreground placeholder:text-muted-foreground/50 " +
-  "focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 transition-colors";
+const submitApplication = async (job: { id: string; title: string }, form: FormState, resume: File) => {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data: file, error: uploadError } = await supabase.storage
+    .from("applications")
+    .upload(`${job.id || "general"}/${crypto.randomUUID()}-resume.${extension(resume)}`, resume);
+  if (uploadError) throw uploadError;
 
-const labelCls =
-  "block text-[10px] font-semibold uppercase tracking-widest text-primary mb-1.5";
+  const linkedin = form.linkedin.trim();
+  const applicant = {
+    job_title: job.title,
+    first_name: form.firstName.trim(),
+    last_name: form.lastName.trim(),
+    email: form.email.trim(),
+    mobile: form.mobile.trim(),
+    country: form.country.trim(),
+    city: form.city.trim(),
+  };
+  const linkedinUrl = linkedin && !/^https?:\/\//i.test(linkedin) ? `https://${linkedin}` : linkedin;
 
-const sectionCls =
-  "flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest " +
-  "text-muted-foreground mt-6 mb-4 pb-2 border-b border-border/50";
+  const { error } = await supabase.from("job_applications").insert({
+    ...applicant,
+    job_id: job.id || null,
+    bachelor_degree: form.degree.trim(),
+    graduation_year: form.gradYear.trim() || null,
+    linkedin_url: linkedinUrl,
+    resume_url: file.path,
+  });
+  if (error) throw error;
 
-// ── FileZone (standalone so it keeps its own drag state across renders) ────────
+  // The application is saved at this point, so a failed email isn't an error for the applicant.
+  supabase.functions
+    .invoke("send-notification", {
+      body: {
+        type: "application",
+        data: { ...applicant, degree: form.degree.trim(), grad_year: form.gradYear.trim(), linkedin: linkedinUrl },
+      },
+    })
+    .catch(() => {});
+};
 
-type FileZoneProps = {
+interface FieldProps {
+  id: string;
   label: string;
   required?: boolean;
-  file: File | null;
-  onFile: (f: File | null) => void;
   error?: string;
-};
+  children: ReactNode;
+}
 
-const FileZone = ({ label, required, file, onFile, error }: FileZoneProps) => {
-  const [drag, setDrag] = useState(false);
-  const ref = useRef<HTMLInputElement>(null);
+const Field = ({ id, label, required, error, children }: FieldProps) => (
+  <div>
+    <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-muted-foreground">
+      {label}
+      {required && " *"}
+    </label>
+    {children}
+    {error && <p id={`${id}-error`} className="mt-1 text-xs text-destructive">{error}</p>}
+  </div>
+);
 
-  return (
-    <div>
-      <span className={labelCls}>
-        {label}
-        {required && <span className="text-red-400 ml-0.5">*</span>}
-      </span>
-
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => ref.current?.click()}
-        onKeyDown={e => e.key === "Enter" && ref.current?.click()}
-        onDragOver={e => { e.preventDefault(); setDrag(true); }}
-        onDragLeave={() => setDrag(false)}
-        onDrop={e => {
-          e.preventDefault();
-          setDrag(false);
-          const f = e.dataTransfer.files[0];
-          if (f) onFile(f);
-        }}
-        className={[
-          "cursor-pointer rounded-xl border-2 border-dashed px-4 py-5 text-center transition-all duration-200 outline-none",
-          drag
-            ? "border-primary bg-primary/10"
-            : "border-border hover:border-primary/40 hover:bg-primary/5",
-          error ? "border-red-400/60" : "",
-          file ? "border-primary/40 bg-primary/5" : "",
-        ].join(" ")}
-      >
-        {file ? (
-          <div className="flex items-center justify-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-            <span className="text-sm text-foreground font-medium truncate max-w-[220px]">
-              {file.name}
-            </span>
-            <button
-              type="button"
-              onClick={e => { e.stopPropagation(); onFile(null); }}
-              className="shrink-0 w-5 h-5 rounded-full bg-secondary flex items-center justify-center
-                         text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Remove file"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-2 pointer-events-none">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Upload className="w-3.5 h-3.5 text-primary" />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              <span className="text-primary font-medium">Click to upload</span> or drag &amp; drop
-            </p>
-            <p className="text-[11px] text-muted-foreground/50">JPG, PNG or PDF · Max 5 MB</p>
-          </div>
-        )}
-
-        <input
-          ref={ref}
-          type="file"
-          accept="image/*,.pdf"
-          className="hidden"
-          onChange={e => {
-            const f = e.target.files?.[0];
-            if (f) onFile(f);
-            e.target.value = "";
-          }}
-        />
-      </div>
-
-      {error && <p className="text-[11px] text-red-400 mt-1">{error}</p>}
-    </div>
-  );
-};
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-type Props = {
+interface ApplyModalProps {
   jobTitle: string;
   jobId: string;
   onClose: () => void;
-};
+}
 
-type FormState = {
-  firstName: string; lastName: string;
-  birthDay: string; birthMonth: string; birthYear: string;
-  email: string; mobile: string;
-  country: string; city: string; address: string;
-  degree: string; gradYear: string;
-  linkedin: string; instapay: string;
-};
+const ApplyModal = ({ jobTitle, jobId, onClose }: ApplyModalProps) => {
+  const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [form, setForm] = useState(EMPTY);
+  const [resume, setResume] = useState<File | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
 
-const EMPTY: FormState = {
-  firstName: "", lastName: "",
-  birthDay: "", birthMonth: "", birthYear: "",
-  email: "", mobile: "",
-  country: "", city: "", address: "",
-  degree: "", gradYear: "",
-  linkedin: "", instapay: "",
-};
+  const id = (name: FieldName) => `${formId}-${name}`;
+  const field = (name: keyof FormState) => ({
+    id: id(name),
+    name,
+    value: form[name],
+    onChange: (e: ChangeEvent<HTMLInputElement>) => {
+      setForm((prev) => ({ ...prev, [name]: e.target.value }));
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+    },
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? `${id(name)}-error` : undefined,
+    className: "bg-background/60",
+  });
 
-// ── Main Component ────────────────────────────────────────────────────────────
-
-const ApplyModal = ({ jobTitle, jobId, onClose }: Props) => {
-  const [form, setForm] = useState<FormState>(EMPTY);
-  const [idFront, setIdFront] = useState<File | null>(null);
-  const [idBack, setIdBack]   = useState<File | null>(null);
-  const [resume, setResume]   = useState<File | null>(null);
-  const [errors, setErrors]   = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-
-  const field =
-    (key: keyof FormState) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setForm(f => ({ ...f, [key]: e.target.value }));
-
-  const selectField =
-    (key: keyof FormState) =>
-    (value: string) =>
-      setForm(f => ({ ...f, [key]: value }));
-
-  // ── Validation ──────────────────────────────────────────────────────────────
-  const validate = () => {
-    const e: Record<string, string> = {};
-    if (!form.firstName.trim()) e.firstName = "Required";
-    if (!form.lastName.trim())  e.lastName  = "Required";
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-      e.email = "Enter a valid email address";
-    if (!form.mobile.trim()) e.mobile = "Required";
-    if (!form.country)       e.country = "Please select your country";
-    if (!idFront)  e.idFront = "Please upload the front view of your ID";
-    if (!idBack)   e.idBack  = "Please upload the back view of your ID";
-    return e;
+  const chooseFile = (file: File | undefined) => {
+    if (!file) return;
+    const problem = cvProblem(file);
+    setErrors((prev) => ({ ...prev, resume: problem || undefined }));
+    setResume(problem ? null : file);
   };
 
-  // ── File upload helper ──────────────────────────────────────────────────────
-  const uploadFile = async (file: File, suffix: string): Promise<string> => {
-    const ext  = file.name.split(".").pop() ?? "jpg";
-    const path = `${jobId || "general"}/${Date.now()}-${suffix}.${ext}`;
-    const { data, error } = await supabase.storage.from("applications").upload(path, file);
-    if (error) throw error;
-    // Store the storage path so the admin can generate signed URLs for secure preview
-    return data.path;
-  };
-
-  // ── Submit ──────────────────────────────────────────────────────────────────
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-
-    const errs = validate();
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs);
-      setTimeout(() => {
-        document.querySelector("[data-field-error]")?.scrollIntoView({
-          behavior: "smooth", block: "center",
-        });
-      }, 50);
+    const found = validate(form, resume);
+    setErrors(found);
+    const first = ([...Object.keys(EMPTY), "resume"] as FieldName[]).find((name) => found[name]);
+    if (first || !resume) {
+      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
-
-    setLoading(true);
-    setErrors({});
-
+    setStatus("sending");
     try {
-      const [frontPath, backPath, resumePath] = await Promise.all([
-        idFront ? uploadFile(idFront, "id-front") : Promise.resolve(""),
-        idBack  ? uploadFile(idBack,  "id-back")  : Promise.resolve(""),
-        resume  ? uploadFile(resume,  "resume")   : Promise.resolve(""),
-      ]);
-
-      const monthIndex = MONTHS.indexOf(form.birthMonth) + 1;
-      const dob =
-        form.birthYear && form.birthMonth && form.birthDay
-          ? `${form.birthYear}-${String(monthIndex).padStart(2, "0")}-${form.birthDay}`
-          : null;
-
-      const { error } = await supabase.from("job_applications").insert([{
-        job_id:          jobId || null,
-        job_title:       jobTitle,
-        first_name:      form.firstName.trim(),
-        last_name:       form.lastName.trim(),
-        date_of_birth:   dob,
-        email:           form.email.trim(),
-        mobile:          form.mobile.trim(),
-        country:         form.country,
-        city:            form.city.trim(),
-        address:         form.address.trim(),
-        bachelor_degree: form.degree.trim(),
-        graduation_year: form.gradYear || null,
-        linkedin_url:    form.linkedin.trim(),
-        instapay_link:   form.instapay.trim(),
-        id_front_url:    frontPath || null,
-        id_back_url:     backPath  || null,
-        resume_url:      resumePath || null,
-      }]);
-
-      if (error) throw error;
-      // Fire email notification (non-blocking)
-      supabase.functions.invoke("send-notification", {
-        body: {
-          type: "application",
-          data: {
-            job_title:  jobTitle,
-            first_name: form.firstName.trim(),
-            last_name:  form.lastName.trim(),
-            email:      form.email.trim(),
-            mobile:     form.mobile.trim(),
-            country:    form.country,
-            city:       form.city.trim(),
-            degree:     form.degree.trim(),
-            grad_year:  form.gradYear,
-            linkedin:   form.linkedin.trim(),
-          },
-        },
-      }).catch(() => {});
-      setSuccess(true);
-
-    } catch (err) {
-      console.error("Application submit error:", err);
-      setErrors({ submit: "Something went wrong. Please check your connection and try again." });
-    } finally {
-      setLoading(false);
+      await submitApplication({ id: jobId, title: jobTitle }, form, resume);
+      setStatus("sent");
+    } catch {
+      setStatus("failed");
     }
   };
 
-  // ── Success screen ──────────────────────────────────────────────────────────
-  if (success) {
-    return (
-      <DialogPrimitive.Root open onOpenChange={open => !open && onClose()}>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
-          <DialogPrimitive.Content asChild onOpenAutoFocus={e => e.preventDefault()}>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
-              <motion.div
-                className="w-full max-w-sm bg-card border border-border rounded-2xl p-8 text-center shadow-2xl"
-                initial={{ scale: 0.85, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: "spring", damping: 22, stiffness: 260 }}
-              >
-                <motion.div
-                  className="w-16 h-16 rounded-full bg-primary/15 border border-primary/30
-                             flex items-center justify-center mx-auto mb-5"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", damping: 14, stiffness: 200, delay: 0.15 }}
-                >
-                  <CheckCircle2 className="w-8 h-8 text-primary" />
-                </motion.div>
-
-                <h3 className="font-display font-bold text-xl text-foreground mb-2">
-                  Application Submitted!
-                </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed mb-1">
-                  Thank you,{" "}
-                  <span className="text-foreground font-medium">{form.firstName}</span>.
-                </p>
-                <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-                  We've received your application for{" "}
-                  <span className="text-primary font-medium">{jobTitle}</span>.
-                  Our team will review it and reach out to you soon.
-                </p>
-
-                <button
-                  onClick={onClose}
-                  className="px-7 py-2.5 bg-primary text-primary-foreground font-display
-                             font-semibold text-sm rounded-lg hover:brightness-110 transition-all shimmer-btn"
-                >
-                  Done
-                </button>
-              </motion.div>
-            </div>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
-    );
-  }
-
-  // ── Form screen ─────────────────────────────────────────────────────────────
   return (
-    <DialogPrimitive.Root open onOpenChange={open => !open && onClose()}>
-      <DialogPrimitive.Portal>
-        {/* Backdrop */}
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="z-[100] w-[calc(100%-2rem)] max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card">
+        {status === "sent" ? (
+          <div role="status" className="py-6 text-center">
+            <CheckCircle2 aria-hidden="true" className="mx-auto mb-4 h-12 w-12 text-primary" />
+            <DialogTitle className="mb-2 font-display text-xl font-bold">Application sent</DialogTitle>
+            <DialogDescription className="mb-6">
+              Thank you, {form.firstName.trim()}. We received your application for {jobTitle} and will contact you by email or phone.
+            </DialogDescription>
+            <Button onClick={onClose}>Done</Button>
+          </div>
+        ) : (
+          <>
+            <div className="border-b border-border pb-4 pr-8">
+              <DialogTitle className="font-display text-xl font-bold">Apply for {jobTitle}</DialogTitle>
+              <DialogDescription className="mt-1">Fields marked * are required.</DialogDescription>
+            </div>
 
-        {/* Modal */}
-        <DialogPrimitive.Content asChild onOpenAutoFocus={e => e.preventDefault()}>
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
-            <motion.div
-              className="w-full sm:max-w-xl bg-card border border-border
-                         rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col"
-              style={{ maxHeight: "92vh" }}
-              initial={{ y: 80, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ type: "spring", damping: 28, stiffness: 320, mass: 0.85 }}
-            >
-              {/* ── Header ─────────────────────────────────────────────────── */}
-              <div
-                className="flex items-start justify-between px-6 py-5 border-b border-border/60 shrink-0"
-                style={{
-                  background:
-                    "linear-gradient(135deg, hsl(38 80% 55% / 0.06) 0%, transparent 60%)",
-                }}
-              >
-                <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-widest text-primary mb-1 block">
-                    Job Application
-                  </span>
-                  <DialogPrimitive.Title className="font-display font-bold text-base text-foreground leading-snug max-w-[340px]">
-                    {jobTitle}
-                  </DialogPrimitive.Title>
-                </div>
-                <DialogPrimitive.Close
-                  className="mt-0.5 ml-4 w-8 h-8 rounded-lg flex items-center justify-center shrink-0
-                             text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-                  aria-label="Close"
-                >
-                  <X className="w-4 h-4" />
-                </DialogPrimitive.Close>
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id={id("firstName")} label="First name" required error={errors.firstName}>
+                  <Input {...field("firstName")} autoComplete="given-name" required />
+                </Field>
+                <Field id={id("lastName")} label="Last name" required error={errors.lastName}>
+                  <Input {...field("lastName")} autoComplete="family-name" required />
+                </Field>
+                <Field id={id("email")} label="Email" required error={errors.email}>
+                  <Input {...field("email")} type="email" autoComplete="email" required />
+                </Field>
+                <Field id={id("mobile")} label="Mobile number" required error={errors.mobile}>
+                  <Input {...field("mobile")} type="tel" autoComplete="tel" placeholder="+20 100 000 0000" required />
+                </Field>
+                <Field id={id("country")} label="Country of residence" required error={errors.country}>
+                  <Input {...field("country")} list={`${formId}-countries`} autoComplete="country-name" required />
+                  <datalist id={`${formId}-countries`}>
+                    {COUNTRIES.map((c) => <option key={c} value={c} />)}
+                  </datalist>
+                </Field>
+                <Field id={id("city")} label="City" error={errors.city}>
+                  <Input {...field("city")} autoComplete="address-level2" />
+                </Field>
+                <Field id={id("degree")} label="Degree and field of study" error={errors.degree}>
+                  <Input {...field("degree")} />
+                </Field>
+                <Field id={id("gradYear")} label="Graduation year" error={errors.gradYear}>
+                  <Input {...field("gradYear")} inputMode="numeric" maxLength={4} />
+                </Field>
               </div>
 
-              {/* ── Scrollable Form ─────────────────────────────────────────── */}
-              <form onSubmit={handleSubmit} noValidate className="overflow-y-auto flex-1">
-                <div className="px-6 pb-4">
+              <Field id={id("linkedin")} label="LinkedIn profile" error={errors.linkedin}>
+                <Input {...field("linkedin")} type="url" placeholder="linkedin.com/in/yourprofile" />
+              </Field>
 
-                  {/* ── Section 1: Personal Information ── */}
-                  <p className={sectionCls}>
-                    <User className="w-3 h-3" /> Personal Information
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className={labelCls}>
-                        First Name <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        className={`${inputCls} ${errors.firstName ? "border-red-400/60" : ""}`}
-                        placeholder="Ahmed"
-                        value={form.firstName}
-                        onChange={field("firstName")}
-                        autoComplete="given-name"
-                      />
-                      {errors.firstName && (
-                        <p className="text-[11px] text-red-400 mt-1" data-field-error>
-                          {errors.firstName}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <label className={labelCls}>
-                        Last Name <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        className={`${inputCls} ${errors.lastName ? "border-red-400/60" : ""}`}
-                        placeholder="Hassan"
-                        value={form.lastName}
-                        onChange={field("lastName")}
-                        autoComplete="family-name"
-                      />
-                      {errors.lastName && (
-                        <p className="text-[11px] text-red-400 mt-1" data-field-error>
-                          {errors.lastName}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Date of Birth */}
-                  <div className="mt-3">
-                    <label className={labelCls}>Date of Birth</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      <Select value={form.birthDay} onValueChange={selectField("birthDay")}>
-                        <SelectTrigger className="bg-secondary/60 border-border text-sm h-10">
-                          <SelectValue placeholder="Day" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {DAYS.map(d => (
-                            <SelectItem key={d} value={d}>{d}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-
-                      <Select value={form.birthMonth} onValueChange={selectField("birthMonth")}>
-                        <SelectTrigger className="bg-secondary/60 border-border text-sm h-10">
-                          <SelectValue placeholder="Month" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {MONTHS.map(m => (
-                            <SelectItem key={m} value={m}>{m}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-
-                      <Select value={form.birthYear} onValueChange={selectField("birthYear")}>
-                        <SelectTrigger className="bg-secondary/60 border-border text-sm h-10">
-                          <SelectValue placeholder="Year" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {BIRTH_YEARS.map(y => (
-                            <SelectItem key={y} value={y}>{y}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  {/* ── Section 2: Contact & Location ── */}
-                  <p className={sectionCls}>
-                    <MapPin className="w-3 h-3" /> Contact &amp; Location
-                  </p>
-
-                  <div className="space-y-3">
-                    <div>
-                      <label className={labelCls}>
-                        Email Address <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        className={`${inputCls} ${errors.email ? "border-red-400/60" : ""}`}
-                        placeholder="your@email.com"
-                        value={form.email}
-                        onChange={field("email")}
-                        autoComplete="email"
-                      />
-                      {errors.email && (
-                        <p className="text-[11px] text-red-400 mt-1" data-field-error>
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className={labelCls}>
-                        Mobile Number <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        type="tel"
-                        className={`${inputCls} ${errors.mobile ? "border-red-400/60" : ""}`}
-                        placeholder="100 000 0000"
-                        value={form.mobile}
-                        onChange={field("mobile")}
-                        autoComplete="tel"
-                      />
-                      {errors.mobile && (
-                        <p className="text-[11px] text-red-400 mt-1" data-field-error>
-                          {errors.mobile}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className={labelCls}>
-                        Country of Residence <span className="text-red-400">*</span>
-                      </label>
-                      <Select value={form.country} onValueChange={selectField("country")}>
-                        <SelectTrigger
-                          className={`bg-secondary/60 border-border text-sm h-10
-                            ${errors.country ? "border-red-400/60" : ""}`}
-                        >
-                          <SelectValue placeholder="Select your country…" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            <SelectLabel>Middle East &amp; North Africa</SelectLabel>
-                            {MENA_COUNTRIES.map(c => (
-                              <SelectItem key={c} value={c}>{c}</SelectItem>
-                            ))}
-                          </SelectGroup>
-                          <SelectSeparator />
-                          <SelectGroup>
-                            <SelectLabel>All Countries</SelectLabel>
-                            {OTHER_COUNTRIES.map(c => (
-                              <SelectItem key={c} value={c}>{c}</SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                      {errors.country && (
-                        <p className="text-[11px] text-red-400 mt-1" data-field-error>
-                          {errors.country}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className={labelCls}>City of Residence</label>
-                        <input
-                          className={inputCls}
-                          placeholder="Cairo"
-                          value={form.city}
-                          onChange={field("city")}
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>Home Address</label>
-                        <input
-                          className={inputCls}
-                          placeholder="Street, District"
-                          value={form.address}
-                          onChange={field("address")}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* ── Section 3: Professional Background ── */}
-                  <p className={sectionCls}>
-                    <GraduationCap className="w-3 h-3" /> Professional Background
-                  </p>
-
-                  <div className="space-y-3">
-                    <div>
-                      <label className={labelCls}>Bachelor's Degree &amp; Field of Study</label>
-                      <input
-                        className={inputCls}
-                        placeholder="e.g. Bachelor's in Business Administration"
-                        value={form.degree}
-                        onChange={field("degree")}
-                      />
-                    </div>
-
-                    <div>
-                      <label className={labelCls}>Year of Graduation</label>
-                      <Select value={form.gradYear} onValueChange={selectField("gradYear")}>
-                        <SelectTrigger className="bg-secondary/60 border-border text-sm h-10">
-                          <SelectValue placeholder="Select year…" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {GRAD_YEARS.map(y => (
-                            <SelectItem key={y} value={y}>{y}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <label className={labelCls}>LinkedIn Profile URL</label>
-                      <input
-                        type="url"
-                        className={inputCls}
-                        placeholder="https://linkedin.com/in/yourprofile"
-                        value={form.linkedin}
-                        onChange={field("linkedin")}
-                      />
-                    </div>
-
-                    <div>
-                      <label className={labelCls}>InstaPay Account Link</label>
-                      <input
-                        className={inputCls}
-                        placeholder="Paste your InstaPay link here"
-                        value={form.instapay}
-                        onChange={field("instapay")}
-                      />
-                    </div>
-                  </div>
-
-                  {/* ── Section 4: Documents ── */}
-                  <p className={sectionCls}>
-                    <FileText className="w-3 h-3" /> Documents
-                  </p>
-
-                  <div className="space-y-3 pb-2">
-                    <FileZone
-                      label="Egyptian National ID — Front View"
-                      required
-                      file={idFront}
-                      onFile={f => {
-                        setIdFront(f);
-                        setErrors(prev => ({ ...prev, idFront: "" }));
+              <Field id={id("resume")} label="CV" required error={errors.resume}>
+                <div
+                  onDragOver={(e: DragEvent) => { e.preventDefault(); setDragging(true); }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e: DragEvent) => { e.preventDefault(); setDragging(false); chooseFile(e.dataTransfer.files[0]); }}
+                  className={cn(
+                    "relative flex min-h-[72px] items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border px-4 py-4 text-sm transition-colors focus-within:border-primary hover:border-primary/40",
+                    dragging && "border-primary bg-primary/10",
+                    errors.resume && "border-destructive/60",
+                  )}
+                >
+                  {resume ? <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" /> : <Upload aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />}
+                  <span className="truncate text-muted-foreground">{resume ? resume.name : "Choose a file or drop it here (PDF, up to 5 MB)"}</span>
+                  {/* Covers the box, so it can be clicked anywhere and reached with the keyboard. */}
+                  <input
+                    ref={fileRef}
+                    id={id("resume")}
+                    name="resume"
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    aria-invalid={!!errors.resume}
+                    aria-describedby={errors.resume ? `${id("resume")}-error` : undefined}
+                    onChange={(e) => chooseFile(e.target.files?.[0])}
+                    className="absolute inset-0 cursor-pointer opacity-0"
+                  />
+                  {resume && (
+                    <button
+                      type="button"
+                      aria-label="Remove CV"
+                      onClick={() => {
+                        setResume(null);
+                        if (fileRef.current) fileRef.current.value = "";
                       }}
-                      error={errors.idFront}
-                    />
-                    <FileZone
-                      label="Egyptian National ID — Back View"
-                      required
-                      file={idBack}
-                      onFile={f => {
-                        setIdBack(f);
-                        setErrors(prev => ({ ...prev, idBack: "" }));
-                      }}
-                      error={errors.idBack}
-                    />
-                    <FileZone
-                      label="CV / Resume"
-                      file={resume}
-                      onFile={f => {
-                        setResume(f);
-                        setErrors(prev => ({ ...prev, resume: "" }));
-                      }}
-                      error={errors.resume}
-                    />
-                  </div>
-
-                  {/* General error */}
-                  {errors.submit && (
-                    <div className="mt-4 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 text-sm text-red-400">
-                      {errors.submit}
-                    </div>
+                      className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    >
+                      <X aria-hidden="true" className="h-4 w-4" />
+                    </button>
                   )}
                 </div>
+              </Field>
 
-                {/* ── Sticky Footer ─────────────────────────────────────────── */}
-                <div className="sticky bottom-0 px-6 py-4 bg-card border-t border-border/60 shrink-0">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-3 bg-primary text-primary-foreground font-display font-semibold
-                               text-sm rounded-lg hover:brightness-110 transition-all shimmer-btn glow-gold
-                               disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Submitting Application…
-                      </>
-                    ) : (
-                      "Submit Application"
-                    )}
-                  </button>
-                  <p className="text-center text-[11px] text-muted-foreground/60 mt-2">
-                    Fields marked <span className="text-red-400">*</span> are required
-                  </p>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+              <p role="alert" className="text-sm text-destructive empty:hidden">
+                {status === "failed" &&
+                  "Your application wasn't sent. Check your connection and try again, or email your CV to info@dubaiincairo.com."}
+              </p>
+
+              <Button type="submit" disabled={status === "sending"} className="w-full font-display font-semibold">
+                {status === "sending" && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
+                {status === "sending" ? "Sending..." : "Send application"}
+              </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                We use these details only for hiring. See our{" "}
+                <a href="/privacy" target="_blank" className="underline hover:text-foreground">privacy policy</a>.
+              </p>
+            </form>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 };
 

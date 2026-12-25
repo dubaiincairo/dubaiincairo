@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
-  Server,
   Layers,
-  Cpu,
-  MapPin,
   Link as LinkIcon,
   AlertTriangle,
   UploadCloud,
@@ -15,13 +12,9 @@ import {
   Check,
   Send,
   Loader2,
-  Sparkles,
   MessageCircle,
-  HelpCircle,
-  ExternalLink,
   ClipboardPaste,
   Building2,
-  ChevronRight,
   ShieldCheck,
   Video,
   FileCheck2,
@@ -50,6 +43,9 @@ interface Props {
 
 const STORAGE_SAVED_SUBMITTER = "dubaiincairo_ticket_submitter_v1";
 const STORAGE_LOCAL_TICKETS = "dubaiincairo_submitted_tickets_v1";
+
+// No 0/O or 1/I, so a number can be read out over the phone.
+const TICKET_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 // Custom System Icons & SVG Logos
 function OdooBrandIcon({ className = "w-5 h-5" }: { className?: string }) {
@@ -98,7 +94,7 @@ function CommandKeyIcon({ className = "w-3 h-3" }: { className?: string }) {
 // Strict Saudi Mobile Validator & Normalizer (+966 5X XXX XXXX)
 export function validateSaudiPhone(phone: string): boolean {
   if (!phone) return false;
-  const cleaned = phone.replace(/[\s\-\(\)\.]/g, "");
+  const cleaned = phone.replace(/[\s\-().]/g, "");
   return (
     /^\+9665\d{8}$/.test(cleaned) ||
     /^009665\d{8}$/.test(cleaned) ||
@@ -109,7 +105,7 @@ export function validateSaudiPhone(phone: string): boolean {
 }
 
 export function normalizeSaudiPhone(phone: string): string {
-  const cleaned = phone.replace(/[\s\-\(\)\.]/g, "");
+  const cleaned = phone.replace(/[\s\-().]/g, "");
   let digits = "";
   if (/^\+9665\d{8}$/.test(cleaned)) {
     digits = cleaned.slice(4);
@@ -157,9 +153,6 @@ export default function ClientTicketForm({ lang, onTicketSubmitted }: Props) {
   // Attachments state
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
-  const [recordingMode, setRecordingMode] = useState<"file" | "link">("file");
-  const [recordingFile, setRecordingFile] = useState<File | null>(null);
-  const [recordingPreview, setRecordingPreview] = useState<string | null>(null);
   const [screenRecordingLink, setScreenRecordingLink] = useState<string>("");
 
   // UI state
@@ -168,11 +161,9 @@ export default function ClientTicketForm({ lang, onTicketSubmitted }: Props) {
   const [copiedSuccessId, setCopiedSuccessId] = useState<boolean>(false);
   const [copiedSummary, setCopiedSummary] = useState<boolean>(false);
   const [screenshotDragging, setScreenshotDragging] = useState<boolean>(false);
-  const [videoDragging, setVideoDragging] = useState<boolean>(false);
 
   // File input refs
   const screenshotInputRef = useRef<HTMLInputElement>(null);
-  const recordingInputRef = useRef<HTMLInputElement>(null);
   const formContainerRef = useRef<HTMLDivElement>(null);
 
   // Load remembered user data on mount
@@ -196,11 +187,8 @@ export default function ClientTicketForm({ lang, onTicketSubmitted }: Props) {
       if (screenshotPreview && screenshotPreview.startsWith("blob:")) {
         URL.revokeObjectURL(screenshotPreview);
       }
-      if (recordingPreview && recordingPreview.startsWith("blob:")) {
-        URL.revokeObjectURL(recordingPreview);
-      }
     };
-  }, [screenshotPreview, recordingPreview]);
+  }, [screenshotPreview]);
 
   // Global Clipboard Paste Listener for Screenshots (Cmd+V / Ctrl+V)
   const handlePaste = useCallback((e: ClipboardEvent) => {
@@ -241,34 +229,6 @@ export default function ClientTicketForm({ lang, onTicketSubmitted }: Props) {
     setScreenshotFile(file);
     const url = URL.createObjectURL(file);
     setScreenshotPreview(url);
-  };
-
-  // Handle video recording selection
-  const handleRecordingChange = (file: File | null) => {
-    if (!file) return;
-    if (!file.type.startsWith("video/")) {
-      toast({
-        title: isRtl ? "صيغة غير مدعومة" : "Unsupported format",
-        description: isRtl ? "يرجى اختيار ملف فيديو (MP4, WebM, MOV)." : "Please select a video file (MP4, WebM, MOV).",
-        variant: "destructive",
-      });
-      return;
-    }
-    // Storage management: cap video uploads at 15MB to protect hosting limits
-    if (file.size > 15 * 1024 * 1024) {
-      toast({
-        title: isRtl ? "حجم الفيديو يتجاوز 15 ميجابايت" : "Video exceeds 15MB limit",
-        description: isRtl
-          ? "للحفاظ على مساحة الاستضافة وسرعة المراجعة، يرجى وضع رابط سحابي مجاني (Loom أو Google Drive)."
-          : "To preserve hosting storage and ensure instant review, please paste a free Loom or Google Drive link instead.",
-        variant: "destructive",
-      });
-      setRecordingMode("link");
-      return;
-    }
-    setRecordingFile(file);
-    const url = URL.createObjectURL(file);
-    setRecordingPreview(url);
   };
 
   // Canvas-based client-side image compression to ultra-compact WebP/JPEG Base64 (~50-80KB)
@@ -316,35 +276,6 @@ export default function ClientTicketForm({ lang, onTicketSubmitted }: Props) {
       };
       reader.readAsDataURL(file);
     });
-  };
-
-  // Upload helper: stores compact Base64 for images (zero-cost, 100% reliable in admin panel)
-  const uploadAttachment = async (file: File, folder: string): Promise<string> => {
-    if (file.type.startsWith("image/")) {
-      try {
-        const compressedBase64 = await compressImageToBase64(file, 1200, 0.75);
-        return compressedBase64;
-      } catch {
-        // Continue
-      }
-    }
-
-    const ext = file.name.split(".").pop() || "bin";
-    const cleanFileName = `${folder}/${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-    try {
-      const { data, error } = await supabase.storage.from("assets").upload(cleanFileName, file, {
-        cacheControl: "3600",
-        upsert: false,
-      });
-      if (!error && data) {
-        const { data: publicUrlData } = supabase.storage.from("assets").getPublicUrl(cleanFileName);
-        if (publicUrlData?.publicUrl) return publicUrlData.publicUrl;
-      }
-    } catch {
-      // Fallback
-    }
-
-    return `local://${file.name}`;
   };
 
   // URL Clipboard Paste Helper
@@ -410,19 +341,9 @@ export default function ClientTicketForm({ lang, onTicketSubmitted }: Props) {
     setIsSubmitting(true);
 
     try {
-      // 1. Upload files if provided
-      let uploadedScreenshotUrl = "";
-      let uploadedRecordingUrl = screenRecordingLink.trim();
-
-      if (screenshotFile) {
-        uploadedScreenshotUrl = await uploadAttachment(screenshotFile, "tickets/screenshots");
-      }
-      if (recordingFile && recordingMode === "file") {
-        const directVideoUrl = await uploadAttachment(recordingFile, "tickets/recordings");
-        uploadedRecordingUrl = uploadedRecordingUrl
-          ? `${directVideoUrl} | ${isRtl ? "رابط سحابي" : "Cloud Link"}: ${uploadedRecordingUrl}`
-          : directVideoUrl;
-      }
+      // 1. The screenshot travels inside the ticket as a small image
+      const uploadedScreenshotUrl = screenshotFile ? await compressImageToBase64(screenshotFile) : "";
+      const uploadedRecordingUrl = screenRecordingLink.trim();
 
       // 2. Resolve final branch label strictly according to active language
       const selectedBranchObj = branchOptions.find((b) => b.id === branch);
@@ -431,9 +352,10 @@ export default function ClientTicketForm({ lang, onTicketSubmitted }: Props) {
           ? customBranch.trim() || (isRtl ? "فرع آخر غير محدد" : "Other unspecified branch")
           : selectedBranchObj?.label || branch;
 
-      // 3. Generate unique Ticket Number (e.g. TIC-ODOO-74829)
-      const randomSuffix = Math.floor(10000 + Math.random() * 90000);
-      const ticketNumber = `TIC-${system.toUpperCase()}-${randomSuffix}`;
+      // 3. Ticket number: date plus random characters, e.g. TIC-ODOO-261224-7K3QX
+      const day = new Date().toISOString().slice(2, 10).replace(/-/g, "");
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) => TICKET_CHARS[n % TICKET_CHARS.length]).join("");
+      const ticketNumber = `TIC-${system.toUpperCase()}-${day}-${code}`;
 
       const newTicket: ClientTicket = {
         ticket_number: ticketNumber,
@@ -452,37 +374,8 @@ export default function ClientTicketForm({ lang, onTicketSubmitted }: Props) {
         created_at: new Date().toISOString(),
       };
 
-      // 4. Save to Database with Resilient Fallback
-      let savedToDb = false;
-
-      // Attempt A: Try client_tickets table
-      try {
-        const { error: ticketError } = await supabase.from("client_tickets" as any).insert([
-          {
-            ticket_number: newTicket.ticket_number,
-            system: newTicket.system,
-            branch: newTicket.branch,
-            issue_url: newTicket.issue_url || null,
-            title: newTicket.title,
-            description: newTicket.description,
-            priority: newTicket.priority,
-            status: newTicket.status,
-            screenshot_url: newTicket.screenshot_url || null,
-            screen_recording_url: newTicket.screen_recording_url || null,
-            client_name: newTicket.client_name,
-            client_email: newTicket.client_email,
-            client_phone: newTicket.client_phone || null,
-          },
-        ]);
-        if (!ticketError) savedToDb = true;
-      } catch {
-        // Continue to fallback
-      }
-
-      // Attempt B: Fallback to contact_submissions
-      if (!savedToDb) {
-        try {
-          const structuredMessage = `[CLIENT TICKET ${ticketNumber}]
+      // 4. Save it. The support team reads tickets from the contact messages.
+      const structuredMessage = `[CLIENT TICKET ${ticketNumber}]
 System: ${system.toUpperCase()}
 Branch: ${branchLabel}
 Priority: ${priority.toUpperCase()}
@@ -495,22 +388,27 @@ ${description}
 Screenshot: ${uploadedScreenshotUrl || "None"}
 Screen Recording: ${uploadedRecordingUrl || "None"}`;
 
-          await supabase.from("contact_submissions").insert({
-            name: clientName.trim(),
-            email: clientEmail.trim().toLowerCase(),
-            phone: normalizedSaudiPhone,
-            message: structuredMessage,
-          });
-        } catch {
-          // Continue
-        }
+      const { error: saveError } = await supabase.from("contact_submissions").insert({
+        name: newTicket.client_name,
+        email: newTicket.client_email,
+        phone: normalizedSaudiPhone,
+        subject: `Support ticket ${ticketNumber}`,
+        message: structuredMessage,
+      });
+      if (saveError) {
+        throw new Error(
+          isRtl
+            ? "لم يتم حفظ التذكرة. ما كتبته ما زال موجوداً، يرجى المحاولة مرة أخرى أو مراسلتنا عبر واتساب."
+            : "The ticket was not saved. What you wrote is still here. Try again, or message us on WhatsApp.",
+        );
       }
 
       // 5. Save to Local Browser Storage for Client Tracking
       try {
         const existing = localStorage.getItem(STORAGE_LOCAL_TICKETS);
         const parsed: ClientTicket[] = existing ? JSON.parse(existing) : [];
-        const updated = [newTicket, ...parsed.slice(0, 19)];
+        // The image would fill the browser's small storage.
+        const updated = [{ ...newTicket, screenshot_url: undefined }, ...parsed.slice(0, 19)];
         localStorage.setItem(STORAGE_LOCAL_TICKETS, JSON.stringify(updated));
       } catch {
         // Ignore
@@ -540,7 +438,7 @@ Screen Recording: ${uploadedRecordingUrl || "None"}`;
               client_name: clientName,
               client_email: clientEmail,
               client_phone: normalizedSaudiPhone,
-              screenshot_url: uploadedScreenshotUrl || "None",
+              screenshot_url: uploadedScreenshotUrl ? "Attached (open the ticket in /admin)" : "None",
               screen_recording_url: uploadedRecordingUrl || "None",
             },
           },
@@ -559,8 +457,8 @@ Screen Recording: ${uploadedRecordingUrl || "None"}`;
       toast({
         title: isRtl ? "تم استلام التذكرة بنجاح" : "Ticket submitted successfully",
         description: isRtl
-          ? `رقم التذكرة: ${ticketNumber} - تم تفعيل الإشعارات.`
-          : `Ticket #${ticketNumber} logged and notifications dispatched.`,
+          ? `رقم التذكرة: ${ticketNumber}`
+          : `Your ticket number is ${ticketNumber}.`,
       });
 
       // Clear non-contact inputs
@@ -569,13 +467,11 @@ Screen Recording: ${uploadedRecordingUrl || "None"}`;
       setIssueUrl("");
       setScreenshotFile(null);
       setScreenshotPreview(null);
-      setRecordingFile(null);
-      setRecordingPreview(null);
       setScreenRecordingLink("");
-    } catch (err: any) {
+    } catch (err) {
       toast({
-        title: isRtl ? "حدث خطأ غير متوقع" : "Submission error",
-        description: err?.message || (isRtl ? "يرجى المحاولة مرة أخرى." : "Please try again later."),
+        title: isRtl ? "لم يتم إرسال التذكرة" : "Ticket not sent",
+        description: (err instanceof Error && err.message) || (isRtl ? "يرجى المحاولة مرة أخرى." : "Please try again later."),
         variant: "destructive",
       });
     } finally {
@@ -1087,7 +983,7 @@ Timestamp: ${new Date(successTicket.created_at || "").toLocaleString("en-US")}`;
                     <CommandKeyIcon className="w-3 h-3 text-muted-foreground shrink-0" />
                     <span>+V</span>
                   </span>
-                  <span className="text-muted-foreground/40 font-sans">/</span>
+                  <span className="text-muted-foreground font-sans">/</span>
                   <span>Ctrl+V</span>
                 </span>
               </div>
@@ -1163,133 +1059,32 @@ Timestamp: ${new Date(successTicket.created_at || "").toLocaleString("en-US")}`;
               )}
             </div>
 
-            {/* Screen recording: Segmented Upload vs Loom Link */}
+            {/* Screen recording: a link, because videos are too large to store here */}
             <div className="space-y-2">
-              <div className="h-9 flex items-center justify-between">
-                <label className="text-xs font-semibold text-foreground/90 flex items-center gap-1.5">
-                  <FileVideo className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>{t.screenRecordingLabel}</span>
-                </label>
-
-                {/* Sub-tabs */}
-                <div className="inline-flex rounded-lg border border-border/80 bg-background/60 p-0.5 text-[10px]">
-                  <button
-                    type="button"
-                    onClick={() => setRecordingMode("file")}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                      recordingMode === "file"
-                        ? "bg-primary text-primary-foreground font-bold"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {t.tabVideoFile}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRecordingMode("link")}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
-                      recordingMode === "link"
-                        ? "bg-primary text-primary-foreground font-bold"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {t.tabLoomLink}
-                  </button>
+              <label htmlFor="ticket-recording" className="h-9 text-xs font-semibold text-foreground/90 flex items-center gap-1.5">
+                <FileVideo aria-hidden="true" className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span>{t.screenRecordingLabel}</span>
+              </label>
+              <div className="rounded-2xl border border-border/70 bg-card/30 p-4 h-[170px] flex flex-col justify-center space-y-2.5">
+                <div className="flex items-center gap-1.5 text-foreground/90 text-xs font-semibold">
+                  <LinkIcon aria-hidden="true" className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span>{t.orPasteLoom}</span>
                 </div>
+                <Input
+                  id="ticket-recording"
+                  type="url"
+                  value={screenRecordingLink}
+                  onChange={(e) => setScreenRecordingLink(e.target.value)}
+                  placeholder={t.loomPlaceholder}
+                  className="bg-background border-border/80 text-xs font-mono placeholder:font-sans h-11 w-full"
+                  dir="ltr"
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  {isRtl
+                    ? "تأكد أن الرابط مفتوح لأي شخص لديه الرابط."
+                    : "Make sure anyone with the link can open it."}
+                </p>
               </div>
-
-              {recordingMode === "file" ? (
-                <>
-                  <input
-                    ref={recordingInputRef}
-                    type="file"
-                    accept="video/mp4,video/webm,video/quicktime"
-                    className="hidden"
-                    onChange={(e) => handleRecordingChange(e.target.files?.[0] || null)}
-                  />
-
-                  {recordingPreview ? (
-                    <div className="relative rounded-2xl border border-primary/40 bg-card/70 p-3 h-[170px] flex flex-col justify-between shadow-lg">
-                      <div className="flex items-center justify-between">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-foreground truncate">
-                            {recordingFile?.name || "recording.mp4"}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground font-mono">
-                            {recordingFile ? `${(recordingFile.size / (1024 * 1024)).toFixed(2)} MB` : (isRtl ? "جاهز" : "Ready")}
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-full"
-                          onClick={() => {
-                            setRecordingFile(null);
-                            setRecordingPreview(null);
-                          }}
-                          title={t.removeFile}
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </Button>
-                      </div>
-
-                      <video
-                        src={recordingPreview}
-                        controls
-                        className="w-full h-24 rounded-xl bg-black border border-border/80 object-contain"
-                      />
-                    </div>
-                  ) : (
-                    <div
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        setVideoDragging(true);
-                      }}
-                      onDragLeave={() => setVideoDragging(false)}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        setVideoDragging(false);
-                        handleRecordingChange(e.dataTransfer.files?.[0] || null);
-                      }}
-                      onClick={() => recordingInputRef.current?.click()}
-                      className={`cursor-pointer rounded-2xl border-2 border-dashed p-4 text-center transition-all h-[170px] flex flex-col items-center justify-center ${
-                        videoDragging
-                          ? "border-primary bg-primary/15 scale-[1.01]"
-                          : "border-border/70 bg-card/30 hover:bg-card/60 hover:border-primary/60"
-                      }`}
-                    >
-                      <FileVideo className="w-7 h-7 mx-auto text-primary/80 mb-2 shrink-0" />
-                      <p className="text-xs font-semibold text-foreground">
-                        {t.videoUploadPrompt}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground mt-1">
-                        {t.videoUploadSubtext}
-                      </p>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="rounded-2xl border border-border/70 bg-card/30 p-4 h-[170px] flex flex-col justify-center space-y-2.5">
-                  <div className="flex items-center gap-1.5 text-foreground/90 text-xs font-semibold">
-                    <LinkIcon className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span>{t.orPasteLoom}</span>
-                  </div>
-                  <Input
-                    type="url"
-                    value={screenRecordingLink}
-                    onChange={(e) => setScreenRecordingLink(e.target.value)}
-                    placeholder={t.loomPlaceholder}
-                    className="bg-background border-border/80 text-xs font-mono placeholder:font-sans h-11 w-full"
-                    dir="ltr"
-                  />
-                  <p className="text-[11px] text-muted-foreground">
-                    {isRtl
-                      ? "يدعم روابط لوم أو جوجل درايف المباشرة."
-                      : "Supports direct Loom or Google Drive links."}
-                  </p>
-                </div>
-              )}
             </div>
           </div>
         </section>

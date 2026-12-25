@@ -5,7 +5,6 @@ import { useMotionPref } from "@/lib/animations";
 interface SectionParallax {
   ref: RefObject<HTMLElement>;
   headerY: MotionValue<number>;
-  headerOpacity: MotionValue<number>;
   orbY: MotionValue<number>;
   orbScale: MotionValue<number>;
   contentY: MotionValue<number>;
@@ -47,11 +46,6 @@ export const useSectionParallax = ({ headerTravel = 12 }: SectionParallaxOptions
     [0, 1],
     shouldReduce ? [0, 0] : [headerTravel, -headerTravel],
   );
-  const headerOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.2, 0.8, 1],
-    shouldReduce ? [1, 1, 1, 1] : [0.35, 1, 1, 0.5],
-  );
   const orbY = useTransform(scrollYProgress, [0, 1], shouldReduce ? [0, 0] : [-140, 140]);
   const orbScale = useTransform(
     scrollYProgress,
@@ -60,6 +54,6 @@ export const useSectionParallax = ({ headerTravel = 12 }: SectionParallaxOptions
   );
   const contentY = useTransform(scrollYProgress, [0, 1], shouldReduce ? [0, 0] : [40, -40]);
 
-  return { ref, headerY, headerOpacity, orbY, orbScale, contentY };
+  return { ref, headerY, orbY, orbScale, contentY };
 };
 

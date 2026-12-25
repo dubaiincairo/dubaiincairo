@@ -19,8 +19,9 @@ export const richText = (raw: string | null | undefined): string => {
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, "&");
 
-  if (!/<[a-zA-Z\/]/.test(decoded)) {
+  if (!/<[a-zA-Z/]/.test(decoded)) {
     return decoded.replace(/\n/g, "<br>");
   }
-  return decoded;
+  // The page already has its own main heading, so text from the editor starts one level down.
+  return decoded.replace(/<(\/?)h1(?=[\s>])/gi, "<$1h2");
 };

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
@@ -82,9 +83,9 @@ type SectionLayout = { label: string; keys: string[] }[];
 const SECTION_LAYOUT: Record<string, SectionLayout> = {
   nav: [
     { label: "Brand Wordmark",     keys: ["nav_brand_1", "nav_brand_2", "nav_brand_3", "nav_favicon_url"] },
-    { label: "Top-level Links",    keys: ["nav_link_home", "nav_link_services", "nav_link_company", "nav_link_partnerships"] },
-    { label: "Services Menu",      keys: ["nav_link_studios", "nav_link_tech", "nav_link_faq"] },
-    { label: "Company Menu",       keys: ["nav_link_careers", "nav_link_investors"] },
+    { label: "Top-level Links",    keys: ["nav_link_home", "nav_link_services", "nav_link_cases", "nav_link_partnerships", "nav_link_company"] },
+    { label: "Services Menu",      keys: ["nav_link_studios", "nav_link_tech"] },
+    { label: "Company Menu",       keys: ["nav_link_careers", "nav_link_faq"] },
     { label: "Partnerships Menu",  keys: ["nav_partner_odoo", "nav_partner_yanolja", "nav_partner_zoho"] },
     { label: "CTA",                keys: ["nav_cta"] },
   ],
@@ -216,7 +217,7 @@ const SECTION_LAYOUT: Record<string, SectionLayout> = {
     { label: "Quick Reply 2",    keys: ["wa_reply_2_label", "wa_reply_2_message"] },
     { label: "Quick Reply 3",    keys: ["wa_reply_3_label", "wa_reply_3_message"] },
     { label: "Quick Reply 4",    keys: ["wa_reply_4_label", "wa_reply_4_message"] },
-    { label: "Footer Note",      keys: ["wa_footer_note"] },
+    { label: "Buttons and Note", keys: ["wa_open_label", "wa_footer_note"] },
     { label: "Accessibility",    keys: ["wa_aria_open", "wa_aria_close", "wa_aria_dismiss"] },
   ],
 };
@@ -252,7 +253,7 @@ function groupSectionFields(fields: ContentField[]): SectionGroups {
   const headerFields: ContentField[] = [];
   const numbered: Record<string, ContentField[]> = {};
   for (const field of fields) {
-    const m = field.key.match(/_(\ d+)_/);
+    const m = field.key.match(/_(\d+)_/);
     if (m) {
       const n = m[1];
       if (!numbered[n]) numbered[n] = [];
@@ -283,14 +284,14 @@ const Admin = () => {
   useEffect(() => {
     const checkAuth = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { navigate("/login"); return; }
+      if (!user) { navigate("/admin/login"); return; }
 
       const { data: roles } = await supabase
         .from("user_roles").select("role").eq("user_id", user.id).single();
 
       if (!roles || roles.role !== "admin") {
         await supabase.auth.signOut();
-        navigate("/login");
+        navigate("/admin/login");
         return;
       }
 
@@ -375,7 +376,7 @@ const Admin = () => {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate("/login");
+    navigate("/admin/login");
   };
 
   const toggleSubGroup = (key: string) =>
@@ -1271,7 +1272,7 @@ function FieldRow({
         <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2">
           <Info className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
           <p className="text-[10px] text-amber-400/90 leading-relaxed">
-            After uploading a new social banner here, the <code className="font-mono bg-amber-500/10 px-1 rounded">index.html</code> file must also be updated to match the new URL — otherwise WhatsApp, Facebook, and other crawlers will still show the old image. Contact your developer to sync the change.
+            WhatsApp, Facebook and other apps read this image from the published pages. A new banner appears there the next time the website is published.
           </p>
         </div>
       )}
@@ -1503,9 +1504,9 @@ function CaseStudiesPanel({ logActivity }: { logActivity: (action: string, entit
     if (isNew) {
       if (!payload.slug) {
         payload.slug = (payload.client_name || "case-study")
-          .toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+          .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       }
-      const { error } = await supabase.from("case_studies").insert(payload);
+      const { error } = await supabase.from("case_studies").insert(payload as TablesInsert<"case_studies">);
       if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
       else { toast({ title: "Case study created!" }); logActivity("created", "case_study", payload.client_name || "New Case Study"); closeForm(); load(); }
     } else {
@@ -1543,7 +1544,7 @@ function CaseStudiesPanel({ logActivity }: { logActivity: (action: string, entit
     toast({ title: "Deleted" });
   };
 
-  const set = (key: string, val: string | boolean) =>
+  const set = (key: string, val: string | boolean | number) =>
     setEditing((prev) => prev ? { ...prev, [key]: val } : prev);
 
   if (loading) return (
@@ -1577,8 +1578,8 @@ function CaseStudiesPanel({ logActivity }: { logActivity: (action: string, entit
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Key Metrics (shown on cards)</p>
           {[1, 2, 3].map((n) => (
             <div key={n} className="grid grid-cols-2 gap-3">
-              <Field label={`Metric ${n} — Value`} value={(editing as any)[`metric_${n}_value`] || ""} onChange={(v) => set(`metric_${n}_value`, v)} placeholder="+127%" />
-              <Field label={`Metric ${n} — Label`} value={(editing as any)[`metric_${n}_label`] || ""} onChange={(v) => set(`metric_${n}_label`, v)} placeholder="Revenue Growth" />
+              <Field label={`Metric ${n} — Value`} value={(editing[`metric_${n}_value` as keyof CS] as string) || ""} onChange={(v) => set(`metric_${n}_value`, v)} placeholder="+127%" />
+              <Field label={`Metric ${n} — Label`} value={(editing[`metric_${n}_label` as keyof CS] as string) || ""} onChange={(v) => set(`metric_${n}_label`, v)} placeholder="Revenue Growth" />
             </div>
           ))}
         </div>
@@ -1738,7 +1739,7 @@ function JobsPanel({ logActivity }: { logActivity: (action: string, entityType: 
     setSaving(true);
     const payload = { ...editing };
     if (isNew) {
-      const { error } = await supabase.from("job_listings").insert(payload);
+      const { error } = await supabase.from("job_listings").insert(payload as TablesInsert<"job_listings">);
       if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
       else { toast({ title: "Job listing created!" }); logActivity("created", "job", payload.title || "New Job"); closeForm(); load(); }
     } else {
@@ -1816,7 +1817,7 @@ function JobsPanel({ logActivity }: { logActivity: (action: string, entityType: 
             label="Special Notes (optional)"
             value={editing.notes || ""}
             onChange={(v) => set("notes", v)}
-            placeholder="e.g. Females Only – English Fluency Required"
+            placeholder="e.g. English Fluency Required"
           />
         </div>
 
@@ -2226,8 +2227,9 @@ function ClientsLogoPanel({
 const NAV_TOP_DEFAULTS: { id: string; labelKey: string; defaultLabel: string }[] = [
   { id: "home",         labelKey: "nav_link_home",         defaultLabel: "Home" },
   { id: "services",     labelKey: "nav_link_services",     defaultLabel: "Services" },
-  { id: "company",      labelKey: "nav_link_company",      defaultLabel: "Company" },
+  { id: "work",         labelKey: "nav_link_cases",        defaultLabel: "Case Studies" },
   { id: "partnerships", labelKey: "nav_link_partnerships", defaultLabel: "Partnerships" },
+  { id: "company",      labelKey: "nav_link_company",      defaultLabel: "Company" },
 ];
 
 function NavOrderPanel({

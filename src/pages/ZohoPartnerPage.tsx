@@ -177,7 +177,7 @@ const ZohoPartnerPage = () => {
               <RichText
                 html={get(
                   "zoho_hero_body_1",
-                  "With over five years of hands-on experience, we help organizations deploy Zoho systems in a way that connects marketing, sales, and operations — ensuring that tools are not only installed, but fully adopted and operationalized."
+                  "With over six years of hands-on experience, we help organizations deploy Zoho systems in a way that connects marketing, sales, and operations — ensuring that tools are not only installed, but fully adopted and operationalized."
                 )}
                 className="text-muted-foreground text-sm md:text-base leading-relaxed mb-4 max-w-lg"
               />

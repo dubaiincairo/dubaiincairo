@@ -1,29 +1,18 @@
 import { useEffect, useState, type RefObject } from "react";
 import { motion } from "framer-motion";
 import { Quote, Linkedin, ChevronDown, ChevronUp, ArrowLeft, ArrowRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { fadeUp, viewportOnce } from "@/lib/animations";
 import { RichText } from "@/components/ui/rich-text";
 import AnimatedUnderline from "@/components/ui/animated-underline";
 import { type CarouselApi, Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
+import { CarouselDots } from "@/components/ui/carousel-dots";
 import { useSectionParallax } from "@/hooks/useSectionParallax";
+import { imageUrl } from "@/lib/images";
+import type { TestimonialRow } from "@/lib/initialData";
+import { loadTestimonials, usePublicList } from "@/lib/publicData";
 
-type Testimonial = {
-  id: string;
-  client_name: string;
-  role: string | null;
-  company: string | null;
-  content: string;
-  rating: number | null;
-  avatar_url: string | null;
-  sort_order: number | null;
-  published: boolean | null;
-  relation: string | null;
-  linkedin_url: string | null;
-};
-
-function TestimonialCard({ t, index }: { t: Testimonial; index: number }) {
+function TestimonialCard({ t }: { t: TestimonialRow }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -49,8 +38,10 @@ function TestimonialCard({ t, index }: { t: Testimonial; index: number }) {
         </div>
 
         <button
+          type="button"
+          aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80 transition-colors mt-2 mb-5 self-start"
+          className="flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80 transition-colors min-h-[24px] mt-2 mb-5 self-start"
         >
           {expanded ? (
             <><ChevronUp className="w-3.5 h-3.5" /> Read less</>
@@ -64,9 +55,9 @@ function TestimonialCard({ t, index }: { t: Testimonial; index: number }) {
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-primary/30 bg-muted shrink-0 flex items-center justify-center">
             {t.avatar_url ? (
-              <img src={t.avatar_url} alt={t.client_name} className="w-full h-full object-cover" />
+              <img src={imageUrl(t.avatar_url, 96)} alt="" width={44} height={44} loading="lazy" decoding="async" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-lg font-display font-bold text-primary/60">
+              <span className="text-lg font-display font-bold text-primary/80">
                 {t.client_name.charAt(0)}
               </span>
             )}
@@ -87,9 +78,9 @@ function TestimonialCard({ t, index }: { t: Testimonial; index: number }) {
                 </a>
               )}
             </div>
-            <p className="text-[11px] text-muted-foreground leading-tight line-clamp-2 mt-0.5">{t.role}</p>
+            <p className="text-xs text-muted-foreground leading-tight line-clamp-2 mt-0.5">{t.role}</p>
             {t.relation && (
-              <p className="text-[10px] text-primary/70 mt-1 font-medium">{t.relation}</p>
+              <p className="text-[11px] text-primary/80 mt-1 font-medium">{t.relation}</p>
             )}
           </div>
         </div>
@@ -100,22 +91,11 @@ function TestimonialCard({ t, index }: { t: Testimonial; index: number }) {
 
 const TestimonialsSection = () => {
   const { get } = useSiteContent();
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const { data: testimonials = [] } = usePublicList("testimonials", loadTestimonials);
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
   const [count, setCount] = useState(0);
-  const { ref: sectionRef, headerY, headerOpacity, orbY, orbScale } = useSectionParallax();
-
-  useEffect(() => {
-    supabase
-      .from("testimonials")
-      .select("*")
-      .eq("published", true)
-      .order("sort_order")
-      .then(({ data }) => {
-        if (data) setTestimonials(data as Testimonial[]);
-      });
-  }, []);
+  const { ref: sectionRef, headerY, orbY, orbScale } = useSectionParallax();
 
   useEffect(() => {
     if (!api) return;
@@ -139,7 +119,7 @@ const TestimonialsSection = () => {
       <div className="relative max-w-6xl mx-auto px-6">
         <motion.div
           className="text-center mb-8 md:mb-12"
-          style={{ y: headerY, opacity: headerOpacity }}
+          style={{ y: headerY }}
         >
           <span className="text-xs font-medium tracking-[0.2em] uppercase text-primary mb-4 block">
             {get("testimonials_subtitle", "What Clients Say")}
@@ -160,9 +140,9 @@ const TestimonialsSection = () => {
           className="w-full"
         >
           <CarouselContent className="-ml-4 md:-ml-6 items-start py-4">
-            {testimonials.map((t, i) => (
+            {testimonials.map((t) => (
               <CarouselItem key={t.id} className="pl-4 md:pl-6 basis-[88%] md:basis-1/2 lg:basis-1/3">
-                <TestimonialCard t={t} index={i} />
+                <TestimonialCard t={t} />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -179,20 +159,7 @@ const TestimonialsSection = () => {
               <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-2">
-              {Array.from({ length: count }).map((_, i) => (
-                <button
-                  key={i}
-                  aria-label={`Go to testimonial ${i + 1}`}
-                  onClick={() => api?.scrollTo(i)}
-                  className={`rounded-full transition-all duration-300 ${
-                    i === current
-                      ? "w-5 h-2 bg-primary"
-                      : "w-2 h-2 bg-border hover:bg-muted-foreground"
-                  }`}
-                />
-              ))}
-            </div>
+            <CarouselDots count={count} current={current} onSelect={(i) => api?.scrollTo(i)} itemName="testimonial" />
 
             <button
               type="button"

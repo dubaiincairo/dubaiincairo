@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Mail, Trash2, Phone, Clock, ChevronDown, ChevronUp } from "lucide-react";
+import { Building2, Mail, Tag, Trash2, Phone, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow, format } from "date-fns";
@@ -10,6 +10,8 @@ type Submission = {
   name: string;
   email: string;
   phone: string | null;
+  company: string | null;
+  subject: string | null;
   message: string;
   created_at: string;
 };
@@ -33,7 +35,12 @@ export function ContactSubmissionsPanel() {
 
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`Delete message from "${name}"? This cannot be undone.`)) return;
-    await supabase.from("contact_submissions").delete().eq("id", id);
+    // Without a delete policy the database removes nothing and reports no error.
+    const { data, error } = await supabase.from("contact_submissions").delete().eq("id", id).select("id");
+    if (error || !data?.length) {
+      toast({ title: "Message not deleted", description: "The database does not allow deleting from here. Nothing was removed.", variant: "destructive" });
+      return;
+    }
     setList((prev) => prev.filter((s) => s.id !== id));
     toast({ title: "Message deleted" });
   };
@@ -104,6 +111,16 @@ export function ContactSubmissionsPanel() {
                       {s.phone && (
                         <span className="flex items-center gap-1.5">
                           <Phone className="w-3 h-3" /> {s.phone}
+                        </span>
+                      )}
+                      {s.company && (
+                        <span className="flex items-center gap-1.5">
+                          <Building2 className="w-3 h-3" /> {s.company}
+                        </span>
+                      )}
+                      {s.subject && (
+                        <span className="flex items-center gap-1.5">
+                          <Tag className="w-3 h-3" /> {s.subject}
                         </span>
                       )}
                       <span className="flex items-center gap-1.5">

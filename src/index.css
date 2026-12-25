@@ -1,12 +1,3 @@
-@keyframes marquee-left {
-  from { transform: translate3d(var(--from), 0, 0); }
-  to   { transform: translate3d(var(--to),   0, 0); }
-}
-@keyframes marquee-right {
-  from { transform: translate3d(var(--from), 0, 0); }
-  to   { transform: translate3d(var(--to),   0, 0); }
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -29,7 +20,7 @@
     --secondary-foreground: 40 20% 85%;
 
     --muted: 220 15% 12%;
-    --muted-foreground: 220 10% 50%;
+    --muted-foreground: 220 12% 64%;
 
     --accent: 38 60% 45%;
     --accent-foreground: 220 20% 4%;
@@ -193,8 +184,7 @@
   .animate-float-slow,
   .animate-float-reverse,
   .animate-shimmer-badge,
-  .animate-marquee-left,
-  .animate-marquee-right,
+  .animate-logo-marquee,
   .animate-ping,
   .animate-float {
     animation: none !important;

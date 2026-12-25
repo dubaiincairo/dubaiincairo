@@ -12,227 +12,73 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-    <!-- Fonts (preconnect + parallel stylesheet load — replaces a render-blocking @import in CSS) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
-    />
+    <!-- The build replaces everything between the two "page head" comments with
+         each page's own title, description and links: scripts/prerender.mjs -->
+    <!-- page head -->
+    <title>Dubai in Cairo</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- /page head -->
 
-    <!-- Canonical -->
-    <link rel="canonical" href="https://dubaiincairo.com/" />
-
-    <!-- Primary Meta -->
-    <title>Dubai in Cairo LLC — Digital Marketing and eBusiness Consultancy</title>
-    <meta name="description" content="We help ambitious businesses grow through measurable results." />
     <meta name="author" content="Dubai in Cairo" />
-    <meta name="keywords" content="Dubai in Cairo, Dubai in Cairo Marketing Studios, digital marketing Cairo, eBusiness agency Egypt, eCommerce Egypt, Odoo partner Egypt, شركة دبي في القاهرة, تسويق رقمي القاهرة, وكالة تسويق مصر, digital marketing agency Egypt, social media marketing Cairo, SEO Egypt" />
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-
-    <!-- Geo / Local SEO -->
-    <meta name="geo.region" content="EG-C" />
-    <meta name="geo.placename" content="Cairo, Egypt" />
-    <meta name="geo.position" content="30.0444;31.2357" />
-    <meta name="ICBM" content="30.0444, 31.2357" />
-
-    <!-- Open Graph -->
+    <meta name="theme-color" content="#080a0d" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Dubai in Cairo" />
-    <meta property="og:title" content="Dubai in Cairo LLC — Digital Marketing and eBusiness Consultancy" />
-    <meta property="og:description" content="We help ambitious businesses grow through measurable results." />
-    <meta property="og:url" content="https://dubaiincairo.com/" />
-    <meta property="og:image" content="https://dubaiincairo.com/og-image.jpg" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="670" />
-    <meta property="og:image:alt" content="Dubai in Cairo — Digital Marketing Agency" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="ar_EG" />
-
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Dubai in Cairo LLC — Digital Marketing and eBusiness Consultancy" />
-    <meta name="twitter:description" content="We help ambitious businesses grow through measurable results." />
-    <meta name="twitter:image" content="https://dubaiincairo.com/og-image.jpg" />
-    <meta name="twitter:image:alt" content="Dubai in Cairo — Digital Marketing Agency" />
 
-    <!-- Structured Data: Organization -->
+    <!-- Structured data: the company and the website -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "@id": "https://dubaiincairo.com/#organization",
-      "name": "Dubai in Cairo",
-      "alternateName": [
-        "Dubai in Cairo Marketing Studios",
-        "Dubai in Cairo for Digital Marketing & eBusiness Solutions",
-        "شركة دبي في القاهرة",
-        "دبي في القاهرة"
-      ],
-      "url": "https://dubaiincairo.com",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://dubaiincairo.com/favicon.svg",
-        "width": 512,
-        "height": 512
-      },
-      "description": "Dubai in Cairo is Cairo's leading digital marketing and eBusiness solutions agency, delivering data-driven growth, eCommerce, branding, and Odoo ERP across Egypt and the Middle East.",
-      "areaServed": [
-        { "@type": "Country", "name": "Egypt" },
-        { "@type": "Country", "name": "United Arab Emirates" },
-        { "@type": "GeoCircle", "geoMidpoint": { "@type": "GeoCoordinates", "latitude": 30.0444, "longitude": 31.2357 }, "geoRadius": "1000000" }
-      ],
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "contactType": "customer service",
-        "telephone": "+201202000068",
-        "email": "info@dubaiincairo.com",
-        "availableLanguage": ["English", "Arabic"]
-      },
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "100 Al-Mirghany Street, Abu Dhabi Bank Building, 1st Floor, Heliopolis",
-        "addressLocality": "Cairo",
-        "addressRegion": "Cairo Governorate",
-        "postalCode": "11341",
-        "addressCountry": "EG"
-      },
-      "sameAs": [
-        "https://www.linkedin.com/company/dubaiincairo",
-        "https://www.facebook.com/dubaiincairo",
-        "https://www.instagram.com/dubaiincairo"
-      ]
-    }
-    </script>
-
-    <!-- Structured Data: LocalBusiness -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": ["LocalBusiness", "ProfessionalService", "MarketingAgency"],
-      "@id": "https://dubaiincairo.com/#localbusiness",
-      "name": "Dubai in Cairo",
-      "alternateName": ["شركة دبي في القاهرة", "Dubai in Cairo Marketing Studios"],
-      "description": "Data-driven digital marketing, eCommerce, branding, and Odoo ERP solutions for businesses in Egypt and the Middle East.",
-      "url": "https://dubaiincairo.com",
-      "telephone": "+201202000068",
-      "email": "info@dubaiincairo.com",
-      "logo": "https://dubaiincairo.com/favicon.svg",
-      "image": "https://dubaiincairo.com/og-image.jpg",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "100 Al-Mirghany Street, Abu Dhabi Bank Building, 1st Floor, Heliopolis",
-        "addressLocality": "Cairo",
-        "addressRegion": "Cairo Governorate",
-        "postalCode": "11341",
-        "addressCountry": "EG"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 30.0444,
-        "longitude": 31.2357
-      },
-      "areaServed": [
-        { "@type": "Country", "name": "Egypt" },
-        { "@type": "Country", "name": "United Arab Emirates" }
-      ],
-      "sameAs": [
-        "https://www.linkedin.com/company/dubaiincairo",
-        "https://www.facebook.com/dubaiincairo",
-        "https://www.instagram.com/dubaiincairo"
-      ],
-      "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Digital Marketing & eBusiness Services",
-        "itemListElement": [
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Digital Marketing" } },
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "eCommerce Solutions" } },
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Branding & Creative" } },
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Odoo ERP Implementation" } },
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SEO & Performance Marketing" } }
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["Organization", "ProfessionalService"],
+            "@id": "https://dubaiincairo.com/#organization",
+            "name": "Dubai in Cairo",
+            "legalName": "Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC",
+            "alternateName": ["شركة دبي في القاهرة", "دبي في القاهرة"],
+            "url": "https://dubaiincairo.com/",
+            "logo": "https://dubaiincairo.com/apple-touch-icon.png",
+            "image": "https://dubaiincairo.com/og-image.jpg",
+            "description": "Digital marketing and eBusiness agency in Cairo: marketing strategy, branding, media production, websites, eCommerce and Odoo ERP for companies in Egypt and the Gulf.",
+            "telephone": "+201202000068",
+            "email": "info@dubaiincairo.com",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "100 Al-Mirghany Street, First Abu Dhabi Bank Building, 4th Floor, Heliopolis",
+              "addressLocality": "Cairo",
+              "addressRegion": "Cairo Governorate",
+              "addressCountry": "EG"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "sales",
+              "telephone": "+201202000068",
+              "email": "info@dubaiincairo.com",
+              "availableLanguage": ["English", "Arabic"]
+            },
+            "areaServed": [
+              { "@type": "Country", "name": "Egypt" },
+              { "@type": "Country", "name": "Saudi Arabia" },
+              { "@type": "Country", "name": "United Arab Emirates" }
+            ],
+            "knowsLanguage": ["en", "ar"],
+            "sameAs": [
+              "https://www.linkedin.com/company/dubaiincairo",
+              "https://www.facebook.com/dubaiincairo",
+              "https://www.instagram.com/dubaiincairo"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://dubaiincairo.com/#website",
+            "name": "Dubai in Cairo",
+            "url": "https://dubaiincairo.com/",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://dubaiincairo.com/#organization" }
+          }
         ]
-      },
-      "knowsLanguage": ["en", "ar"],
-      "currenciesAccepted": "EGP, USD, AED",
-      "priceRange": "$$"
-    }
-    </script>
-
-    <!-- Structured Data: WebSite (enables Google Sitelinks search) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "@id": "https://dubaiincairo.com/#website",
-      "name": "Dubai in Cairo",
-      "alternateName": "شركة دبي في القاهرة",
-      "url": "https://dubaiincairo.com",
-      "description": "Cairo's leading digital marketing and eBusiness solutions agency.",
-      "publisher": {
-        "@id": "https://dubaiincairo.com/#organization"
-      },
-      "inLanguage": ["en", "ar"],
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://dubaiincairo.com/?q={search_term_string}"
-        },
-        "query-input": "required name=search_term_string"
       }
-    }
-    </script>
-
-    <!-- Structured Data: SiteNavigationElement (signals organic sitelinks hierarchy) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "SiteNavigationElement",
-          "@id": "https://dubaiincairo.com/#nav-studios",
-          "name": "Studios",
-          "description": "Digital marketing, brand creation, and creative media production studios.",
-          "url": "https://dubaiincairo.com/studios"
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "@id": "https://dubaiincairo.com/#nav-cases",
-          "name": "Case Studies",
-          "description": "Client results, performance marketing metrics, and enterprise transformations.",
-          "url": "https://dubaiincairo.com/case-studies"
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "@id": "https://dubaiincairo.com/#nav-tech",
-          "name": "Tech Stack & ERP",
-          "description": "Enterprise cloud architecture, Odoo ERP implementation, and digital automation.",
-          "url": "https://dubaiincairo.com/tech"
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "@id": "https://dubaiincairo.com/#nav-partnerships",
-          "name": "Partnerships",
-          "description": "Official partner networks for Odoo ERP, Yanolja Cloud, and Zoho.",
-          "url": "https://dubaiincairo.com/partnerships"
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "@id": "https://dubaiincairo.com/#nav-careers",
-          "name": "Careers",
-          "description": "Career opportunities and talent recruitment at Dubai in Cairo.",
-          "url": "https://dubaiincairo.com/careers"
-        },
-        {
-          "@type": "SiteNavigationElement",
-          "@id": "https://dubaiincairo.com/#nav-faq",
-          "name": "FAQ",
-          "description": "Frequently asked questions regarding our digital services, contracts, and delivery.",
-          "url": "https://dubaiincairo.com/faq"
-        }
-      ]
-    }
     </script>
   </head>
 

@@ -160,28 +160,37 @@ export type Database = {
       }
       contact_submissions: {
         Row: {
+          company: string | null
           created_at: string
           email: string
           id: string
           message: string
           name: string
           phone: string | null
+          sector: string | null
+          subject: string | null
         }
         Insert: {
+          company?: string | null
           created_at?: string
           email: string
           id?: string
           message: string
           name: string
           phone?: string | null
+          sector?: string | null
+          subject?: string | null
         }
         Update: {
+          company?: string | null
           created_at?: string
           email?: string
           id?: string
           message?: string
           name?: string
           phone?: string | null
+          sector?: string | null
+          subject?: string | null
         }
         Relationships: []
       }

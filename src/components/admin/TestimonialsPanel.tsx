@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesInsert } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus, Pencil, Trash2, Eye, EyeOff, ArrowLeft, Save, Star, Upload, X, User } from "lucide-react";
@@ -241,7 +242,7 @@ export function TestimonialsPanel({ logActivity }: { logActivity: (action: strin
     setSaving(true);
     const payload = { ...editing };
     if (isNew) {
-      const { error } = await supabase.from("testimonials").insert(payload);
+      const { error } = await supabase.from("testimonials").insert(payload as TablesInsert<"testimonials">);
       if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
       else { toast({ title: "Testimonial created!" }); logActivity("created", editing.client_name || "New Testimonial"); close(); load(); }
     } else {

@@ -1,70 +1,79 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { fadeUp, fadeIn, staggerContainer, cardFadeUp, viewportOnce } from "@/lib/animations";
 import { useSEO } from "@/hooks/useSEO";
 import PageTransition from "@/components/PageTransition";
 import { RichText } from "@/components/ui/rich-text";
-
-type CaseStudy = {
-  id: string;
-  slug: string;
-  client_name: string;
-  industry: string;
-  tagline: string;
-  challenge: string;
-  solution: string;
-  results: string;
-  metric_1_value: string | null;
-  metric_1_label: string | null;
-  metric_2_value: string | null;
-  metric_2_label: string | null;
-  metric_3_value: string | null;
-  metric_3_label: string | null;
-  tags: string[] | null;
-};
+import { BASE_URL } from "@/lib/head";
+import { getInitialData, type CaseStudyDetail } from "@/lib/initialData";
+import { loadCaseStudy } from "@/lib/publicData";
+import NotFound from "./NotFound";
 
 const CaseStudy = () => {
-  const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
-  const [cs, setCs] = useState<CaseStudy | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { slug = "" } = useParams<{ slug: string }>();
+  const [cs, setCs] = useState<CaseStudyDetail | null | undefined>(() => {
+    const builtIn = getInitialData()?.caseStudy;
+    return builtIn?.slug === slug ? builtIn : undefined;
+  });
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!slug) return;
-    supabase
-      .from("case_studies")
-      .select("*")
-      .eq("slug", slug)
-      .eq("published", true)
-      .single()
-      .then(({ data, error }) => {
-        if (error || !data) { navigate("/case-studies"); return; }
-        setCs(data as CaseStudy);
-        setLoading(false);
-      });
-  }, [slug, navigate]);
-
-  if (loading) {
-    return (
-      <PageTransition className="flex items-center justify-center">
-        <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-      </PageTransition>
+    let active = true;
+    loadCaseStudy(slug).then(
+      (row) => active && setCs(row),
+      () => active && setFailed(true),
     );
-  }
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
-  if (!cs) return null;
-
-  return <CaseStudyView cs={cs} />;
+  if (cs) return <CaseStudyView cs={cs} />;
+  if (cs === null) return <NotFound />;
+  return (
+    <PageTransition className="flex min-h-screen items-center justify-center px-6">
+      {failed ? (
+        <p role="alert" className="text-muted-foreground">
+          This case study didn't load. Check your connection and reload the page.
+        </p>
+      ) : (
+        <div role="status" aria-label="Loading case study" className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      )}
+    </PageTransition>
+  );
 };
 
-const CaseStudyView = ({ cs }: { cs: CaseStudy }) => {
+/** The first sentences of a text, cut at a word, for search results. */
+const summary = (html: string, max = 155) => {
+  const text = html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, text.lastIndexOf(" ", max - 1)).replace(/[\s,;:.–—-]+$/, "")}…`;
+};
+
+const CaseStudyView = ({ cs }: { cs: CaseStudyDetail }) => {
+  const path = `/case-studies/${cs.slug}`;
+  const description = summary(`${cs.tagline}. ${cs.challenge}`.replace(/([.!?])\. /, "$1 "));
+
   useSEO({
-    title: `${cs.client_name} — ${cs.tagline || cs.industry} | Dubai in Cairo`,
-    description: `Case study: How Dubai in Cairo helped ${cs.client_name} achieve measurable results through data-driven digital marketing and eBusiness strategy in Egypt.`,
-    canonical: `/case-studies/${cs.slug}`,
+    title: `${cs.client_name}: ${cs.industry} Case Study | Dubai in Cairo`,
+    description,
+    canonical: path,
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "Case Studies", path: "/case-studies" },
+      { name: cs.client_name, path },
+    ],
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: `${cs.client_name}: ${cs.tagline}`,
+      description,
+      url: `${BASE_URL}${path}`,
+      author: { "@id": `${BASE_URL}/#organization` },
+      publisher: { "@id": `${BASE_URL}/#organization` },
+    },
   });
 
   const metrics = [
@@ -173,7 +182,7 @@ const CaseStudyView = ({ cs }: { cs: CaseStudy }) => {
             style={{ borderColor: 'hsl(38 80% 55% / 0.2)' }}
           >
             <p className="text-xs font-medium tracking-[0.2em] uppercase text-primary mb-3">Ready to Be Next?</p>
-            <h3 className="text-2xl md:text-3xl font-display font-bold mb-4">Let's Build Your Success Story</h3>
+            <h2 className="text-2xl md:text-3xl font-display font-bold mb-4">Let's Build Your Success Story</h2>
             <p className="text-muted-foreground mb-6 max-w-md mx-auto">
               Every partnership starts with a conversation. Tell us about your goals.
             </p>

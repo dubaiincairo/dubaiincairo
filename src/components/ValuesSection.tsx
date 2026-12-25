@@ -6,6 +6,7 @@ import { cardFadeUp, viewportOnce } from "@/lib/animations";
 import { RichText } from "@/components/ui/rich-text";
 import AnimatedUnderline from "@/components/ui/animated-underline";
 import { type CarouselApi, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { CarouselDots } from "@/components/ui/carousel-dots";
 import { useCarouselSwipeHint } from "@/hooks/useCarouselSwipeHint";
 import { useSectionParallax } from "@/hooks/useSectionParallax";
 
@@ -15,7 +16,7 @@ const ValuesSection = () => {
   const [current, setCurrent] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   useCarouselSwipeHint(api, carouselRef);
-  const { ref: sectionRef, headerY, headerOpacity, orbY, orbScale } = useSectionParallax();
+  const { ref: sectionRef, headerY, orbY, orbScale } = useSectionParallax();
 
   const values = [
     {
@@ -51,7 +52,7 @@ const ValuesSection = () => {
       </div>
 
       <div className="relative max-w-6xl mx-auto">
-        <motion.div className="text-center mb-8 md:mb-12" style={{ y: headerY, opacity: headerOpacity }}>
+        <motion.div className="text-center mb-8 md:mb-12" style={{ y: headerY }}>
           <span className="text-xs font-medium tracking-[0.2em] uppercase text-primary mb-4 block">
             {get("values_subtitle", "What We Stand For")}
           </span>
@@ -86,14 +87,8 @@ const ValuesSection = () => {
             <CarouselPrevious className="hidden sm:flex -left-4" />
             <CarouselNext className="hidden sm:flex -right-4" />
           </Carousel>
-          <div className="flex justify-center gap-2 mt-6">
-            {values.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => api?.scrollTo(i)}
-                className={`rounded-full transition-all duration-300 ${i === current ? "w-5 h-2 bg-primary" : "w-2 h-2 bg-border hover:bg-muted-foreground"}`}
-              />
-            ))}
+          <div className="mt-4">
+            <CarouselDots count={values.length} current={current} onSelect={(i) => api?.scrollTo(i)} itemName="belief" />
           </div>
         </div>
 

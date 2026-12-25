@@ -388,7 +388,12 @@ export function JobApplicationsPanel() {
 
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`Delete application from "${name}"? This cannot be undone.`)) return;
-    await supabase.from("job_applications").delete().eq("id", id);
+    // Without a delete policy the database removes nothing and reports no error.
+    const { data, error } = await supabase.from("job_applications").delete().eq("id", id).select("id");
+    if (error || !data?.length) {
+      toast({ title: "Application not deleted", description: "The database does not allow deleting from here. Nothing was removed.", variant: "destructive" });
+      return;
+    }
     setList((prev) => prev.filter((a) => a.id !== id));
     if (expanded === id) setExpanded(null);
     toast({ title: "Application deleted" });

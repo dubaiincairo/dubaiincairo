@@ -43,7 +43,6 @@ export type AdminTicket = {
   client_email: string;
   client_phone?: string | null;
   created_at: string;
-  source_table: "client_tickets" | "contact_submissions";
 };
 
 export function SupportTicketsPanel() {
@@ -62,40 +61,7 @@ export function SupportTicketsPanel() {
     setLoading(true);
     const collected: AdminTicket[] = [];
 
-    // 1. Try fetching from dedicated client_tickets table
-    try {
-      const { data: clientTickets } = await supabase
-        .from("client_tickets" as any)
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (clientTickets && Array.isArray(clientTickets)) {
-        clientTickets.forEach((t: any) => {
-          collected.push({
-            id: t.id,
-            ticket_number: t.ticket_number || `TK-${t.id.slice(0, 6)}`,
-            system: (t.system || "odoo").toLowerCase(),
-            branch: t.branch || "Unspecified Branch",
-            priority: (t.priority || "medium").toLowerCase(),
-            status: t.status || "open",
-            title: t.title || "Support Ticket",
-            description: t.description || "",
-            issue_url: t.issue_url,
-            screenshot_url: t.screenshot_url,
-            screen_recording_url: t.screen_recording_url,
-            client_name: t.client_name || "Anonymous",
-            client_email: t.client_email || "",
-            client_phone: t.client_phone,
-            created_at: t.created_at || new Date().toISOString(),
-            source_table: "client_tickets",
-          });
-        });
-      }
-    } catch {
-      // Table might not exist yet; proceed to fallback
-    }
-
-    // 2. Fetch from contact_submissions where message starts with [CLIENT TICKET
+    // Tickets are contact messages that start with [CLIENT TICKET
     try {
       const { data: submissions } = await supabase
         .from("contact_submissions")
@@ -103,14 +69,11 @@ export function SupportTicketsPanel() {
         .order("created_at", { ascending: false });
 
       if (submissions && Array.isArray(submissions)) {
-        submissions.forEach((sub: any) => {
+        submissions.forEach((sub) => {
           const msg = sub.message || "";
           if (msg.includes("[CLIENT TICKET")) {
             const ticketNumMatch = msg.match(/\[CLIENT TICKET\s+([^\]]+)\]/i);
             const ticketNum = ticketNumMatch ? ticketNumMatch[1].trim() : `TK-${sub.id.slice(0, 6)}`;
-
-            // Deduplicate if already loaded from client_tickets
-            if (collected.some((t) => t.ticket_number === ticketNum)) return;
 
             const systemMatch = msg.match(/System:\s*([^\n]+)/i);
             const branchMatch = msg.match(/Branch:\s*([^\n]+)/i);
@@ -158,7 +121,6 @@ export function SupportTicketsPanel() {
               client_email: sub.email || "",
               client_phone: sub.phone || null,
               created_at: sub.created_at,
-              source_table: "contact_submissions",
             });
           }
         });
@@ -183,10 +145,11 @@ export function SupportTicketsPanel() {
     }
 
     try {
-      if (ticket.source_table === "client_tickets") {
-        await supabase.from("client_tickets" as any).delete().eq("id", ticket.id);
-      } else {
-        await supabase.from("contact_submissions").delete().eq("id", ticket.id);
+      // Without a delete policy the database removes nothing and reports no error.
+      const { data, error } = await supabase.from("contact_submissions").delete().eq("id", ticket.id).select("id");
+      if (error || !data?.length) {
+        toast({ title: "Ticket not deleted", description: "The database does not allow deleting from here. Nothing was removed.", variant: "destructive" });
+        return;
       }
       setTickets((prev) => prev.filter((t) => t.id !== ticket.id));
       toast({ title: "Ticket deleted successfully" });
@@ -478,8 +441,8 @@ ${t.screenshot_url ? `Screenshot: ${t.screenshot_url}\n` : ""}${t.screen_recordi
                   </div>
 
                   <div className="shrink-0 flex items-center gap-2 pt-1 text-muted-foreground">
-                    {t.screenshot_url && <ImageIcon className="w-4 h-4 text-primary" title="Screenshot attached" />}
-                    {t.screen_recording_url && <Video className="w-4 h-4 text-emerald-400" title="Video attached" />}
+                    {t.screenshot_url && <ImageIcon className="w-4 h-4 text-primary" aria-label="Screenshot attached" />}
+                    {t.screen_recording_url && <Video className="w-4 h-4 text-emerald-400" aria-label="Video attached" />}
                     {isOpen ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
                   </div>
                 </button>

@@ -1,78 +1,32 @@
+// Keeps client files private. Every address that serves the portal, a manual or
+// a proposal needs a valid access code (see server/portalAccess.ts).
+
 import { next } from "@vercel/edge";
+import { LOGIN_PATH, allowedPathsForCookie, isAllowed, protectedPathFor } from "./server/portalAccess.js";
 
-const SUPABASE_URL = "https://tblfnxaedhmwydjqngnb.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRibGZueGFlZGhtd3lkanFuZ25iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcxMTYzNjMsImV4cCI6MjA5MjY5MjM2M30.MjXLYqzgqCmZqOrT4_Per3-P9tGjGIqfVM2zFtjJMYA";
-const FALLBACK_OG = "https://dubaiincairo.com/og-image.jpg";
-
-// In-memory cache: edge workers are reused across requests
-let cache: { url: string; expires: number } | null = null;
-
-async function getOgImageUrl(): Promise<string> {
-  if (cache && Date.now() < cache.expires) return cache.url;
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/site_content?key=eq.seo_global_og_image&select=value`,
-      {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-      }
-    );
-    if (!res.ok) throw new Error("Supabase error");
-    const data = (await res.json()) as { value: string }[];
-    const url = data[0]?.value?.trim() || FALLBACK_OG;
-    cache = { url, expires: Date.now() + 60_000 }; // cache 60 s
-    return url;
-  } catch {
-    return cache?.url || FALLBACK_OG;
-  }
-}
-
-// Match all HTML routes (not API, not static assets)
+// Everything except the site's own build files. The check runs on the decoded
+// path, so the matcher must not try to pick out client addresses itself.
 export const config = {
-  matcher: ["/((?!api/|assets/|.*\\..*).*)"],
+  matcher: ["/((?!assets/).*)"],
+};
+
+const PRIVATE_HEADERS = {
+  "Cache-Control": "private, no-cache",
+  "X-Robots-Tag": "noindex, nofollow",
 };
 
 export default async function middleware(request: Request) {
-  if (request.method !== "GET") return next();
+  const url = new URL(request.url);
+  const path = protectedPathFor(url.pathname);
+  if (path === null) return next();
 
-  const response = await next();
+  const allowed = await allowedPathsForCookie(request.headers.get("cookie"));
+  if (isAllowed(path, allowed)) return next({ headers: PRIVATE_HEADERS });
 
-  const contentType = response.headers.get("content-type") || "";
-  if (!contentType.includes("text/html")) return response;
+  const wantsPage = request.headers.get("accept")?.includes("text/html");
+  if (!wantsPage) return new Response("Access code required", { status: 401, headers: PRIVATE_HEADERS });
 
-  let html: string;
-  try {
-    html = await response.text();
-  } catch {
-    return response;
-  }
-
-  try {
-    const ogImage = await getOgImageUrl();
-    // Escape for safe insertion into HTML attribute
-    const safe = ogImage.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-
-    const modified = html
-      .replace(
-        /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/gi,
-        `<meta property="og:image" content="${safe}" />`
-      )
-      .replace(
-        /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/gi,
-        `<meta name="twitter:image" content="${safe}" />`
-      );
-
-    const headers = new Headers(response.headers);
-    headers.set("content-type", "text/html; charset=utf-8");
-    // Allow CDN to cache for 60 s; individual responses vary by OG content
-    headers.set("cache-control", "public, max-age=0, s-maxage=60");
-
-    return new Response(modified, { status: response.status, headers });
-  } catch {
-    // Fallback: serve original on any modification error
-    return new Response(html, { status: response.status, headers: response.headers });
-  }
+  const login = new URL(LOGIN_PATH, url.origin);
+  login.searchParams.set("redirect", url.pathname);
+  return new Response(null, { status: 302, headers: { ...PRIVATE_HEADERS, Location: login.toString() } });
 }

@@ -14,78 +14,43 @@ const VIDEO_URLS: Record<string, string> = {
   '9': 'https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.09.mp4',
 };
 
+// Client training videos. middleware.ts only lets a request through when the
+// visitor's access code opens /portal/wdgroup/odooerp.
 export default async function handler(req: Request): Promise<Response> {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-        'Access-Control-Allow-Headers': 'Range, Content-Type',
-      },
-    });
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
   }
 
-  const url = new URL(req.url);
-  const id = url.searchParams.get('id') || '1';
-  const targetUrl = VIDEO_URLS[id];
-
+  const id = new URL(req.url).searchParams.get('id') || '1';
+  const targetUrl = Object.hasOwn(VIDEO_URLS, id) ? VIDEO_URLS[id] : undefined;
   if (!targetUrl) {
     return new Response('Video not found', { status: 404 });
   }
 
-  // Video 1 streams directly from Supabase Storage
-  if (id === '1') {
-    return Response.redirect(targetUrl, 307);
-  }
-
-  const range = req.headers.get('range') || 'bytes=0-';
-
   try {
-    // Manual redirect resolution to prevent fetch from stripping Range header on cross-origin redirect
-    const headRes = await fetch(targetUrl, {
-      method: 'HEAD',
-      redirect: 'manual',
-    });
-
-    const location = headRes.headers.get('location');
-    const finalUrl = location || targetUrl;
+    // GitHub answers with a redirect to its file host. Resolve it first, because
+    // fetch drops the Range header when it follows a redirect to another origin.
+    const head = await fetch(targetUrl, { method: 'HEAD', redirect: 'manual' });
+    const finalUrl = head.headers.get('location') || targetUrl;
 
     const upstream = await fetch(finalUrl, {
-      method: req.method === 'HEAD' ? 'HEAD' : 'GET',
-      headers: {
-        range: range,
-      },
+      method: req.method,
+      headers: { range: req.headers.get('range') || 'bytes=0-' },
     });
 
-    const responseHeaders = new Headers();
-    responseHeaders.set('Content-Type', 'video/mp4');
-    responseHeaders.set('Accept-Ranges', 'bytes');
-    responseHeaders.set('Access-Control-Allow-Origin', '*');
-    responseHeaders.set('Access-Control-Expose-Headers', 'Content-Range, Content-Length, Accept-Ranges');
-
-    const contentRange = upstream.headers.get('content-range');
-    if (contentRange) {
-      responseHeaders.set('Content-Range', contentRange);
-    }
-
-    const contentLength = upstream.headers.get('content-length');
-    if (contentLength) {
-      responseHeaders.set('Content-Length', contentLength);
-    }
-
-    const etag = upstream.headers.get('etag');
-    if (etag) {
-      responseHeaders.set('ETag', etag);
-    }
-
-    return new Response(req.method === 'HEAD' ? null : upstream.body, {
-      status: upstream.status,
-      headers: responseHeaders,
+    const headers = new Headers({
+      'Content-Type': 'video/mp4',
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'private, max-age=3600',
     });
+    for (const name of ['content-range', 'content-length', 'etag']) {
+      const value = upstream.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+
+    return new Response(req.method === 'HEAD' ? null : upstream.body, { status: upstream.status, headers });
   } catch (error) {
-    return new Response('Error streaming video: ' + (error instanceof Error ? error.message : String(error)), {
-      status: 502,
-    });
+    console.error('Video proxy failed', error);
+    return new Response('The video could not be loaded. Please try again.', { status: 502 });
   }
 }

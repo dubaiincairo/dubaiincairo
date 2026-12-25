@@ -1,11 +1,11 @@
-import { useRef, useEffect, useState, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { motion } from "framer-motion";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { RichText } from "@/components/ui/rich-text";
 import { useSectionParallax } from "@/hooks/useSectionParallax";
+import { imageUrl } from "@/lib/images";
 
 const MAX_SLOTS = 24;
-const GAP = 16;
 
 interface Logo {
   name: string;
@@ -14,7 +14,7 @@ interface Logo {
 
 const ClientsSection = () => {
   const { get } = useSiteContent();
-  const { ref: sectionRef, headerY, headerOpacity, orbY, orbScale } = useSectionParallax();
+  const { ref: sectionRef, headerY, orbY, orbScale } = useSectionParallax();
 
   // Order is editor-controlled via admin drag-and-drop (clients_order CMS key).
   // Missing/invalid entries fall back to natural 1..N order.
@@ -49,7 +49,7 @@ const ClientsSection = () => {
       </div>
 
       <div className="relative max-w-6xl mx-auto px-6">
-        <motion.div className="text-center mb-8" style={{ y: headerY, opacity: headerOpacity }}>
+        <motion.div className="text-center mb-8" style={{ y: headerY }}>
           <span className="text-xs font-medium tracking-[0.2em] uppercase text-primary mb-3 block">
             {get("clients_subtitle", "Success Partners")}
           </span>
@@ -73,98 +73,59 @@ const ClientsSection = () => {
 
 /* ─────────────────── Marquee ─────────────────── */
 
-const LogoMarquee = ({ items }: { items: Logo[] }) => {
-  const copyRef = useRef<HTMLDivElement>(null);
-  const [copyWidth, setCopyWidth] = useState(0);
+// Three identical copies side by side; moving by one third loops seamlessly.
+const COPIES = [0, 1, 2];
 
-  useEffect(() => {
-    if (!copyRef.current) return;
-    setCopyWidth(copyRef.current.scrollWidth + GAP);
-    const ro = new ResizeObserver(() => {
-      if (copyRef.current) setCopyWidth(copyRef.current.scrollWidth + GAP);
-    });
-    ro.observe(copyRef.current);
-    return () => ro.disconnect();
-  }, [items]);
+const LogoMarquee = ({ items }: { items: Logo[] }) => (
+  <div className="group/marquee relative overflow-hidden py-2">
+    {/* fade edges */}
+    <div
+      className="absolute left-0 top-0 bottom-0 w-16 md:w-32 z-10 pointer-events-none"
+      style={{ background: "linear-gradient(to right, hsl(var(--background)), transparent)" }}
+    />
+    <div
+      className="absolute right-0 top-0 bottom-0 w-16 md:w-32 z-10 pointer-events-none"
+      style={{ background: "linear-gradient(to left, hsl(var(--background)), transparent)" }}
+    />
 
-  return (
-    <div className="relative overflow-hidden py-2">
-      {/* fade edges */}
-      <div
-        className="absolute left-0 top-0 bottom-0 w-32 z-10 pointer-events-none"
-        style={{ background: "linear-gradient(to right, hsl(var(--background)), transparent)" }}
-      />
-      <div
-        className="absolute right-0 top-0 bottom-0 w-32 z-10 pointer-events-none"
-        style={{ background: "linear-gradient(to left, hsl(var(--background)), transparent)" }}
-      />
-
-      <div
-        className="flex items-center"
-        style={
-          copyWidth
-            ? {
-                willChange: "transform",
-                animation: `marquee-left 60s linear infinite`,
-                ["--from" as string]: `0px`,
-                ["--to" as string]: `${-copyWidth}px`,
-              }
-            : { visibility: "hidden" }
-        }
-      >
-        <div ref={copyRef} className="flex flex-shrink-0 items-center">
-          {items.map((logo, i) => (
-            <LogoCell key={i} logo={logo} />
+    <div className="flex w-max items-center animate-logo-marquee group-hover/marquee:[animation-play-state:paused]">
+      {COPIES.map((n) => (
+        <ul key={n} className="flex flex-shrink-0 items-center" aria-hidden={n > 0 || undefined}>
+          {items.map((logo) => (
+            <LogoCell key={`${logo.name}-${logo.url}`} logo={logo} />
           ))}
-        </div>
-        {[2, 3].map((n) => (
-          <div key={n} className="flex flex-shrink-0 items-center" aria-hidden>
-            {items.map((logo, i) => (
-              <LogoCell key={`${n}-${i}`} logo={logo} />
-            ))}
-          </div>
-        ))}
-      </div>
+        </ul>
+      ))}
     </div>
-  );
-};
-
-const LogoCell = ({ logo }: { logo: Logo }) => (
-  <div
-    className="relative flex-shrink-0 flex items-center justify-center h-20 w-48 px-4 group"
-    style={{ marginRight: GAP }}
-  >
-    {logo.url ? (
-      <img
-        src={logo.url}
-        alt={logo.name}
-        loading="lazy"
-        decoding="async"
-        className="max-h-20 max-w-[160px] w-auto object-contain opacity-60 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ filter: "brightness(0) invert(1)" }}
-        onError={(e) => {
-          const el = e.currentTarget;
-          el.style.display = "none";
-          const parent = el.parentElement;
-          if (parent && !parent.querySelector(".logo-fallback")) {
-            const span = document.createElement("span");
-            span.className =
-              "logo-fallback font-display font-semibold text-base text-muted-foreground/60 tracking-wide whitespace-nowrap";
-            span.textContent = logo.name;
-            parent.appendChild(span);
-          }
-        }}
-      />
-    ) : (
-      <span className="font-display font-semibold text-base text-muted-foreground/60 group-hover:text-foreground transition-colors duration-300 tracking-wide whitespace-nowrap text-center">
-        {logo.name}
-      </span>
-    )}
-    {/* Brand name tooltip on hover */}
-    <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 translate-y-full px-2 py-0.5 rounded bg-popover border border-border text-[10px] font-medium text-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-20 shadow-sm">
-      {logo.name}
-    </span>
   </div>
 );
+
+const LogoCell = ({ logo }: { logo: Logo }) => {
+  // Resized copy first, then the original, then the client's name.
+  const [attempt, setAttempt] = useState(0);
+  const sources = [...new Set([imageUrl(logo.url, 384), logo.url])].filter(Boolean);
+  const src = sources[attempt];
+
+  return (
+    <li className="relative mr-4 flex h-20 w-48 flex-shrink-0 items-center justify-center px-4 group">
+      {src ? (
+        <img
+          src={src}
+          alt={logo.name}
+          width={160}
+          height={80}
+          loading="lazy"
+          decoding="async"
+          className="h-20 w-40 object-contain opacity-60 brightness-0 invert group-hover:opacity-100 transition-opacity duration-300"
+          onError={() => setAttempt((n) => n + 1)}
+        />
+      ) : (
+        <span className="font-display font-semibold text-base text-muted-foreground group-hover:text-foreground transition-colors duration-300 tracking-wide whitespace-nowrap text-center">
+          {logo.name}
+        </span>
+      )}
+    </li>
+  );
+};
 
 export default ClientsSection;
