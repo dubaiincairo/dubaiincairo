@@ -1,7 +1,7 @@
 // Access control for client files: the portal, manuals and proposals.
 // Used by middleware.ts (every request) and api/portal-session.ts (sign-in).
 
-import { PORTAL_CODES, type PortalCode } from "./portalCodes";
+import { PORTAL_CODES, type PortalCode } from "./portalCodes.js";
 
 export const PORTAL_COOKIE = "dic_portal";
 export const PORTAL_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days

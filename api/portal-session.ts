@@ -1,4 +1,5 @@
 // Client portal sign-in. POST { code } sets the access cookie, DELETE clears it.
+// Vercel runs this file unbundled, so imports need the full file name (.js).
 
 import {
   PORTAL_COOKIE,
@@ -6,7 +7,7 @@ import {
   allowedPaths,
   codesFromCookie,
   normaliseCode,
-} from "../server/portalAccess";
+} from "../server/portalAccess.js";
 
 const json = (body: unknown, status: number, cookie?: string) =>
   new Response(JSON.stringify(body), {

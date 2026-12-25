@@ -2,7 +2,7 @@
 // a proposal needs a valid access code (see server/portalAccess.ts).
 
 import { next } from "@vercel/edge";
-import { LOGIN_PATH, allowedPathsForCookie, isAllowed, protectedPathFor } from "./server/portalAccess";
+import { LOGIN_PATH, allowedPathsForCookie, isAllowed, protectedPathFor } from "./server/portalAccess.js";
 
 // Everything except the site's own build files. The check runs on the decoded
 // path, so the matcher must not try to pick out client addresses itself.
