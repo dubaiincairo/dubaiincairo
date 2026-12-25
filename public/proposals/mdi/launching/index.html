@@ -400,7 +400,6 @@
       #confirmation-modal,
       #welcome-sarah-modal,
       #feedback-modal,
-      #admin-modal,
       #floating-feedback-trigger,
       .no-print,
       .ambient-orb-1,
@@ -605,11 +604,6 @@
           </svg>
         </a>
 
-        <!-- Admin Access Button -->
-        <button onclick="openAdminModal()" class="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 active:scale-95 text-amber-400 border border-amber-500/30 text-xs font-bold flex items-center gap-1 transition shadow-sm touch-manipulation shrink-0" title="Admin Review Dashboard (Client Feedback)">
-          <span>🔐</span>
-          <span class="hidden xl:inline" id="btn-admin-header">Admin</span>
-        </button>
 
         <!-- Language Toggle -->
         <div class="bg-slate-800/90 p-0.5 sm:p-1 rounded-xl border border-slate-700/80 flex items-center shrink-0">
@@ -1525,11 +1519,6 @@
         <span>/</span>
         <button onclick="setLanguage('ar', true)" class="hover:text-blue-400 transition font-medium">العربية</button>
         <span class="text-slate-700">|</span>
-        <button onclick="openAdminModal()" class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 transition flex items-center gap-1.5 text-xs font-bold active:scale-95 touch-manipulation" title="Admin Review Dashboard (Client Feedback)">
-          <span>🔐</span>
-          <span id="btn-admin-nav">Admin Dashboard</span>
-        </button>
-        <span class="text-slate-700">|</span>
         <span class="text-amber-400 font-mono font-bold" id="foot-total-val">Total: EGP 900,000</span>
       </div>
     </footer>
@@ -1683,13 +1672,13 @@
 
         <div class="space-y-2">
           <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 inline-block" id="feedback-success-pill">
-            DISPATCH CONFIRMED
+            ONE LAST STEP
           </span>
           <h4 class="text-2xl font-black text-white" id="feedback-success-title">
-            Feedback Received Successfully, Sarah!
+            Press Send in WhatsApp
           </h4>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mx-auto" id="feedback-success-desc">
-            Your notes have been recorded and forwarded directly to Abdalla Hassan Elfouly. We will review them immediately and coordinate with you.
+            Your notes are written and ready in WhatsApp. They reach Abdalla Hassan Elfouly once you press send there.
           </p>
         </div>
 
@@ -1699,16 +1688,12 @@
             <span class="text-slate-400" id="feedback-success-lbl-ref">Referenced Section:</span>
             <span class="font-bold text-cyan-300" id="feedback-success-val-sec">General Commercial Proposal</span>
           </div>
-          <div class="flex justify-between items-center text-slate-300">
-            <span class="text-slate-400" id="feedback-success-lbl-status">Submission Status:</span>
-            <span class="font-bold text-emerald-400 font-mono">Logged in Agency Dashboard ✓</span>
-          </div>
         </div>
 
         <!-- Optional Direct WhatsApp Forwarding -->
         <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-emerald-500/30 text-xs space-y-2 text-center">
           <p class="text-[11px] text-slate-300" id="feedback-success-wa-note">
-            Would you like to forward this message directly to Abdalla on WhatsApp as well?
+            WhatsApp did not open? Use this button.
           </p>
           <a id="feedback-success-wa-btn" href="https://wa.me/966595979064" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition active:scale-95">
             <span>💬 Send via WhatsApp (+966 59 597 9064)</span>
@@ -1723,61 +1708,6 @@
           <button onclick="closeFeedbackModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition active:scale-95 touch-manipulation" id="feedback-btn-done">
             Continue Reviewing Proposal
           </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MODAL 3: ADMIN PANEL (MANAGEMENT DASHBOARD FOR RECEIVED FEEDBACK)
-       ========================================================================= -->
-  <div id="admin-modal" onclick="if(event.target === this) closeAdminModal()" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 modal-backdrop-anim">
-    <div class="glass-card modal-dialog-anim rounded-3xl max-w-xl w-full p-6 sm:p-7 border border-amber-500/40 relative space-y-4 max-h-[92dvh] overflow-y-auto">
-      <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-base w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 flex items-center justify-center transition active:scale-95 touch-manipulation" aria-label="Close">✕</button>
-
-      <div class="flex items-center gap-3">
-        <div class="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-          </svg>
-        </div>
-        <div>
-          <h4 class="text-base sm:text-lg font-bold text-white" id="admin-modal-title">Admin Management Dashboard</h4>
-          <p class="text-xs text-slate-300" id="admin-modal-sub">Dubai in Cairo LLC • Client Inquiries &amp; Feedback Review</p>
-        </div>
-      </div>
-
-      <!-- Login Gate if not authenticated -->
-      <div id="admin-login-view" class="space-y-3 pt-2 text-xs">
-        <p class="text-slate-300" id="admin-login-desc">Enter administrator credentials to inspect feedback submitted by Sarah Ashraf:</p>
-        <div>
-          <label class="block font-semibold text-slate-300 mb-1" id="admin-lbl-user">Username:</label>
-          <input type="text" id="admin-user-input" value="admin" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-300 mb-1" id="admin-lbl-pass">Password:</label>
-          <input type="password" id="admin-pass-input" placeholder="Enter password (e.g. dic2026)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-        </div>
-        <p class="text-[11px] text-slate-500" id="admin-cred-hint">Default credentials: Username: <code>admin</code> | Password: <code>dic2026</code></p>
-        <button onclick="handleAdminLogin()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg transition active:scale-95" id="admin-btn-login">
-          Authenticate &amp; View Comments
-        </button>
-      </div>
-
-      <!-- Authenticated Comments View -->
-      <div id="admin-comments-view" class="hidden space-y-4 pt-2 text-xs">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <span class="font-bold text-white" id="admin-count-label">Received Comments: 0</span>
-          <div class="flex items-center gap-2">
-            <button onclick="handleAdminLogout()" class="px-2 py-0.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-bold transition" id="admin-btn-lock">🔒 Lock Session</button>
-            <button onclick="clearAllComments()" class="text-rose-400 hover:text-rose-300 text-[11px] underline" id="admin-btn-clear">Clear All</button>
-          </div>
-        </div>
-        <div id="admin-comments-list" class="space-y-3 max-h-64 overflow-y-auto pr-1">
-          <!-- Comments injected via JS -->
-        </div>
-        <div class="pt-2 flex justify-end">
-          <button onclick="closeAdminModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700" id="admin-btn-close">Close Panel</button>
         </div>
       </div>
     </div>
@@ -1845,11 +1775,11 @@
 
       <div class="space-y-1.5">
         <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 inline-block" id="confirm-pill">
-          REQUEST DISPATCHED
+          ONE LAST STEP
         </span>
-        <h4 class="text-xl font-extrabold text-white" id="confirm-title">Production Coordination Logged</h4>
+        <h4 class="text-xl font-extrabold text-white" id="confirm-title">Press Send in WhatsApp</h4>
         <p class="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto" id="confirm-desc">
-          Dubai in Cairo LLC production producers and dedicated Account Manager will coordinate with OneBank to finalize call sheets, shoot dates, and studio reservations.
+          Your request is written and ready in WhatsApp. Once you send it, Dubai in Cairo LLC production producers and dedicated Account Manager will coordinate with OneBank to finalize call sheets, shoot dates, and studio reservations.
         </p>
       </div>
 
@@ -2110,7 +2040,6 @@
         btnCopy: 'Share Link',
         btnFloatingFeedback: '💬 Add Feedback, Sarah',
         btnFloatingFeedbackMob: '💬 Add Feedback, Sarah',
-        btnAdminHeader: 'Admin',
         searchPlaceholder: 'Filter services or deliverables...',
         printDocSub: 'Prepared for: OneBank / Misr Digital Innovation (MDI) • Date: 5 October 2026',
         heroPill: 'OFFICIAL COMMERCIAL QUOTATION • PRODUCTION ROADMAP',
@@ -2290,7 +2219,6 @@
         // Footer
         footCopy: 'Dubai in Cairo LLC — Integrated Photography & Video Production Package',
         footClient: 'OneBank / Misr Digital Innovation (MDI)',
-        btnAdminNav: 'Admin Dashboard',
         // Welcome Modal
         welcomePill: 'Executive Presentation',
         welcomeSarahTitle: 'Welcome, Sarah Ashraf',
@@ -2325,9 +2253,9 @@
         modalBtnCancel: 'Cancel',
         modalBtnSubmit: 'Confirm Consultation Request',
         // Pure English Confirmation Modal
-        confirmPill: 'REQUEST DISPATCHED',
-        confirmTitle: 'Production Coordination Logged',
-        confirmDesc: 'Dubai in Cairo LLC production producers and dedicated Account Manager will coordinate with OneBank to finalize call sheets, shoot dates, and studio reservations.',
+        confirmPill: 'ONE LAST STEP',
+        confirmTitle: 'Press Send in WhatsApp',
+        confirmDesc: 'Your request is written and ready in WhatsApp. Once you send it, Dubai in Cairo LLC production producers and dedicated Account Manager will coordinate with OneBank to finalize call sheets, shoot dates, and studio reservations.',
         confirmLblRef: 'Quotation Reference:',
         confirmLblTicket: 'Production Ticket:',
         confirmLblSla: 'Advance Payable:',
@@ -2347,7 +2275,6 @@
         btnCopy: 'مشاركة الرابط',
         btnFloatingFeedback: '💬 أرسلي ملاحظاتك أ. سارة',
         btnFloatingFeedbackMob: '💬 أرسلي ملاحظاتك أ. سارة',
-        btnAdminHeader: 'لوحة الإدارة',
         searchPlaceholder: 'ابحث في الخدمات والمخرجات...',
         printDocSub: 'مُعد حصرياً إلى: وان بنك / شركة مصر للابتكار الرقمي • التاريخ: 5 أكتوبر 2026',
         heroPill: 'عرض سعر رسمي معتمد • جدول الإنتاج التنفيذي',
@@ -2527,7 +2454,6 @@
         // Footer
         footCopy: 'شركة دبي في القاهرة ذ.م.م — باقة الإنتاج المتكامل للتصوير الفوتوغرافي والفيديوهات الإرشادية',
         footClient: 'وان بنك / شركة مصر للابتكار الرقمي',
-        btnAdminNav: 'لوحة الإدارة',
         // Welcome Modal
         welcomePill: 'عرض تنفيذي مخصص',
         welcomeSarahTitle: 'أهلاً بكِ أستاذة سارة أشرف',
@@ -2562,9 +2488,9 @@
         modalBtnCancel: 'إلغاء',
         modalBtnSubmit: 'تأكيد طلب التنسيق',
         // Pure Arabic Confirmation Modal (Zero English Words)
-        confirmPill: 'تم استلام الطلب بنجاح',
-        confirmTitle: 'تم تسجيل طلب التنسيق الإنتاجي',
-        confirmDesc: 'سيتواصل فريق الإنتاج ومدير الحسابات التنفيذي من دبي في القاهرة مع وان بنك لتنسيق جداول التصوير وأوامر العمل وحجوزات الاستوديو.',
+        confirmPill: 'خطوة أخيرة',
+        confirmTitle: 'اضغط إرسال في واتساب',
+        confirmDesc: 'طلبك مكتوب وجاهز في واتساب. بعد إرساله سيتواصل فريق الإنتاج ومدير الحسابات التنفيذي من دبي في القاهرة مع وان بنك لتنسيق جداول التصوير وأوامر العمل وحجوزات الاستوديو.',
         confirmLblRef: 'رقم مرجع عرض السعر:',
         confirmLblTicket: 'رقم تذكرة الإنتاج:',
         confirmLblSla: 'الدفعة المقدمة المستحقة:',
@@ -2606,7 +2532,6 @@
       setText('btn-copy-text', t.btnCopy);
       setText('btn-floating-feedback-text', t.btnFloatingFeedback);
       setText('btn-floating-feedback-text-mob', t.btnFloatingFeedbackMob);
-      setText('btn-admin-header', t.btnAdminHeader);
       setText('print-doc-sub', t.printDocSub);
 
       const searchInput = document.getElementById('feature-search');
@@ -2805,7 +2730,6 @@
       // Footer
       setText('foot-copy', t.footCopy);
       setText('foot-client', t.footClient);
-      setText('btn-admin-nav', t.btnAdminNav);
 
       // Welcome Modal
       setText('welcome-pill', t.welcomePill);
@@ -2865,28 +2789,16 @@
       setText('fb-lbl-mob', isAr ? '📞 هاتف:' : '📞 Mobile:');
 
       // Feedback Success View
-      setText('feedback-success-pill', isAr ? 'تم تأكيد الإرسال' : 'DISPATCH CONFIRMED');
-      setText('feedback-success-title', isAr ? 'تم استلام ملاحظاتك بنجاح، أ. سارة!' : 'Feedback Received Successfully, Sarah!');
-      setText('feedback-success-desc', isAr ? 'تم تسجيل ملاحظاتك وإرسالها مباشرة إلى عبد الله حسن الفولي. سنقوم بمراجعتها والتنسيق معكِ فوراً.' : 'Your notes have been recorded and forwarded directly to Abdalla Hassan Elfouly. We will review them immediately and coordinate with you.');
+      setText('feedback-success-pill', isAr ? 'خطوة أخيرة' : 'ONE LAST STEP');
+      setText('feedback-success-title', isAr ? 'اضغطي إرسال في واتساب' : 'Press Send in WhatsApp');
+      setText('feedback-success-desc', isAr ? 'ملاحظاتك مكتوبة وجاهزة في واتساب. تصل إلى عبد الله حسن الفولي بعد الضغط على إرسال.' : 'Your notes are written and ready in WhatsApp. They reach Abdalla Hassan Elfouly once you press send there.');
       setText('feedback-success-lbl-ref', isAr ? 'القسم المعني:' : 'Referenced Section:');
-      setText('feedback-success-lbl-status', isAr ? 'حالة التسجيل:' : 'Submission Status:');
-      setText('feedback-success-wa-note', isAr ? 'هل ترغبين في إرسال هذه الملاحظات مباشرة إلى عبد الله عبر واتساب أيضاً؟' : 'Would you like to forward this message directly to Abdalla on WhatsApp as well?');
+      setText('feedback-success-wa-note', isAr ? 'لم يفتح واتساب؟ استخدمي هذا الزر.' : 'WhatsApp did not open? Use this button.');
       const waBtn = document.getElementById('feedback-success-wa-btn');
       if (waBtn) waBtn.innerHTML = isAr ? '<span>💬 الإرسال عبر واتساب (+966 59 597 9064)</span>' : '<span>💬 Send via WhatsApp (+966 59 597 9064)</span>';
       setText('feedback-btn-another', isAr ? 'إضافة ملاحظة أخرى' : 'Submit Another Note');
       setText('feedback-btn-done', isAr ? 'متابعة استعراض العرض' : 'Continue Reviewing Proposal');
 
-      // Admin Modal
-      setText('admin-modal-title', isAr ? 'لوحة التحكم الإدارية' : 'Admin Management Dashboard');
-      setText('admin-modal-sub', isAr ? 'شركة دبي في القاهرة ذ.م.م • مراجعة ملاحظات واستفسارات العميل' : 'Dubai in Cairo LLC • Client Inquiries & Feedback Review');
-      setText('admin-login-desc', isAr ? 'أدخل بيانات المسؤول لمراجعة الملاحظات المرسلة من قِبل أ. سارة أشرف:' : 'Enter administrator credentials to inspect feedback submitted by Sarah Ashraf:');
-      setText('admin-lbl-user', isAr ? 'اسم المستخدم:' : 'Username:');
-      setText('admin-lbl-pass', isAr ? 'كلمة المرور:' : 'Password:');
-      setHTML('admin-cred-hint', isAr ? 'البيانات الافتراضية: اسم المستخدم: <code>admin</code> | كلمة المرور: <code>dic2026</code>' : 'Default credentials: Username: <code>admin</code> | Password: <code>dic2026</code>');
-      setText('admin-btn-login', isAr ? 'تسجيل الدخول وعرض الملاحظات' : 'Authenticate & View Comments');
-      setText('admin-btn-lock', isAr ? '🔒 قفل الجلسة' : '🔒 Lock Session');
-      setText('admin-btn-clear', isAr ? 'مسح الكل' : 'Clear All');
-      setText('admin-btn-close', isAr ? 'إغلاق اللوحة' : 'Close Panel');
 
       // Document title and link persistence
       document.title = isAr 
@@ -3318,7 +3230,15 @@
       modal?.classList.remove('flex');
     }
 
+    // Opens WhatsApp with the message written; the client presses send there.
+    const TEAM_WHATSAPP = '966595979064';
+    function openWhatsApp(message) {
+      window.open(`https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    }
+
     function submitInquiry() {
+      const field = (id) => (document.getElementById(id)?.value || '').trim();
+      openWhatsApp(`Hello Abdalla, consultation request for quotation DIC-MDI-2026:\nFrom: ${field('modal-contact')}\nVenue: ${field('modal-venue')}\nPriorities: ${field('modal-notes')}`);
       closeInquiryModal();
       const confirmModal = document.getElementById('confirmation-modal');
       if (confirmModal) {
@@ -3364,7 +3284,7 @@
     }
 
     // =========================================================================
-    // SARAH ASHRAF FEEDBACK MODAL & LOCAL STORAGE COMMENT SYSTEM
+    // SARAH ASHRAF FEEDBACK MODAL
     // =========================================================================
     function openFeedbackModal() {
       const modal = document.getElementById('feedback-modal');
@@ -3406,23 +3326,6 @@
         return;
       }
 
-      const commentObj = {
-        id: 'COM-' + Date.now(),
-        client: 'Sarah Ashraf (OneBank)',
-        section: section,
-        text: text,
-        timestamp: new Date().toISOString(),
-        formattedDate: new Date().toLocaleString()
-      };
-
-      try {
-        const stored = JSON.parse(localStorage.getItem('dic_mdi_comments') || '[]');
-        stored.push(commentObj);
-        localStorage.setItem('dic_mdi_comments', JSON.stringify(stored));
-      } catch (err) {
-        console.error('Storage error:', err);
-      }
-
       // Switch inside the exact same modal window to the centered success view
       const formView = document.getElementById('feedback-form-view');
       const successView = document.getElementById('feedback-success-view');
@@ -3438,7 +3341,6 @@
       const desc = document.getElementById('feedback-success-desc');
       const lblRef = document.getElementById('feedback-success-lbl-ref');
       const valSec = document.getElementById('feedback-success-val-sec');
-      const lblStatus = document.getElementById('feedback-success-lbl-status');
       const btnAnother = document.getElementById('feedback-btn-another');
       const btnDone = document.getElementById('feedback-btn-done');
       const waBtn = document.getElementById('feedback-success-wa-btn');
@@ -3452,21 +3354,21 @@
         payments: isAr ? 'شروط الدفع والدفعة المقدمة' : 'Payment Terms & Advance Tranche'
       };
 
-      if (pill) pill.innerText = isAr ? 'تم استلام وتوثيق الطلب بنجاح' : 'DISPATCH CONFIRMED';
-      if (title) title.innerText = isAr ? 'تم استلام ملاحظاتك بنجاح، أستاذة سارة!' : 'Feedback Received Successfully, Sarah!';
-      if (desc) desc.innerText = isAr ? 'تم توثيق ملاحظاتك وإرسالها مباشرة إلى أ. عبد الله حسن الفولي. سيتم مراجعتها ومتابعتها معكم على الفور.' : 'Your notes have been recorded and forwarded directly to Abdalla Hassan Elfouly. We will review them immediately and coordinate with you.';
+      if (pill) pill.innerText = isAr ? 'خطوة أخيرة' : 'ONE LAST STEP';
+      if (title) title.innerText = isAr ? 'اضغطي إرسال في واتساب' : 'Press Send in WhatsApp';
+      if (desc) desc.innerText = isAr ? 'ملاحظاتك مكتوبة وجاهزة في واتساب. تصل إلى عبد الله حسن الفولي بعد الضغط على إرسال.' : 'Your notes are written and ready in WhatsApp. They reach Abdalla Hassan Elfouly once you press send there.';
       if (lblRef) lblRef.innerText = isAr ? 'القسم المرجعي:' : 'Referenced Section:';
       if (valSec) valSec.innerText = sectionLabels[section] || section;
-      if (lblStatus) lblStatus.innerText = isAr ? 'حالة التوثيق:' : 'Submission Status:';
       if (btnAnother) btnAnother.innerText = isAr ? 'إرسال ملاحظة أخرى' : 'Submit Another Note';
       if (btnDone) btnDone.innerText = isAr ? 'متابعة استعراض العرض' : 'Continue Reviewing Proposal';
-      if (waNote) waNote.innerText = isAr ? 'هل ترغبين أيضاً في إرسال نسخة مباشرة إلى أ. عبد الله عبر واتساب؟' : 'Would you like to forward this message directly to Abdalla on WhatsApp as well?';
+      if (waNote) waNote.innerText = isAr ? 'لم يفتح واتساب؟ استخدمي هذا الزر.' : 'WhatsApp did not open? Use this button.';
 
       if (waBtn) {
         const waMsg = isAr
           ? `مرحباً أ. عبد الله، ملاحظات من أ. سارة أشرف (OneBank) بخصوص العرض التجاري:\nالقسم: ${sectionLabels[section] || section}\nالملاحظات:\n${text}`
           : `Hello Abdalla, feedback from Sarah Ashraf (OneBank) regarding the commercial proposal:\nSection: ${sectionLabels[section] || section}\nComments:\n${text}`;
-        waBtn.href = `https://wa.me/966595979064?text=${encodeURIComponent(waMsg)}`;
+        waBtn.href = `https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
+        openWhatsApp(waMsg);
       }
 
       // Reset textarea
@@ -3474,105 +3376,11 @@
       if (textarea) textarea.value = '';
     }
 
-    // =========================================================================
-    // ADMIN PANEL LOGIC (FOR ABDALLA TO INSPECT RECEIVED COMMENTS)
-    // =========================================================================
-    function openAdminModal() {
-      // Guarantee no cross-session persistence
-      localStorage.removeItem('dic_admin_auth');
-      const modal = document.getElementById('admin-modal');
-      modal?.classList.remove('hidden');
-      modal?.classList.add('flex');
-      
-      const isAuth = sessionStorage.getItem('dic_admin_auth') === 'true';
-      const loginView = document.getElementById('admin-login-view');
-      const commentsView = document.getElementById('admin-comments-view');
-      
-      if (isAuth) {
-        loginView?.classList.add('hidden');
-        commentsView?.classList.remove('hidden');
-        renderAdminComments();
-      } else {
-        loginView?.classList.remove('hidden');
-        commentsView?.classList.add('hidden');
-        const passInput = document.getElementById('admin-pass-input');
-        if (passInput) {
-          passInput.value = '';
-          setTimeout(() => passInput.focus(), 150);
-        }
-      }
-    }
-
-    function handleAdminLogout() {
-      sessionStorage.removeItem('dic_admin_auth');
-      localStorage.removeItem('dic_admin_auth');
-      const loginView = document.getElementById('admin-login-view');
-      const commentsView = document.getElementById('admin-comments-view');
-      loginView?.classList.remove('hidden');
-      commentsView?.classList.add('hidden');
-      const passInput = document.getElementById('admin-pass-input');
-      if (passInput) {
-        passInput.value = '';
-        passInput.focus();
-      }
-    }
-
-    function closeAdminModal() {
-      const modal = document.getElementById('admin-modal');
-      modal?.classList.add('hidden');
-      modal?.classList.remove('flex');
-    }
-
-    function handleAdminLogin() {
-      const pass = (document.getElementById('admin-pass-input')?.value || '').trim();
-      if (pass === 'dic2026' || pass === 'dic' || pass === 'admin') {
-        sessionStorage.setItem('dic_admin_auth', 'true');
-        document.getElementById('admin-login-view')?.classList.add('hidden');
-        document.getElementById('admin-comments-view')?.classList.remove('hidden');
-        renderAdminComments();
-      } else {
-        alert('Invalid password. Default demo password is: dic2026');
-      }
-    }
-
-    function renderAdminComments() {
-      const listContainer = document.getElementById('admin-comments-list');
-      const countLabel = document.getElementById('admin-count-label');
-      if (!listContainer) return;
-
-      const stored = JSON.parse(localStorage.getItem('dic_mdi_comments') || '[]');
-      if (countLabel) countLabel.innerText = `Received Comments: ${stored.length}`;
-
-      if (stored.length === 0) {
-        listContainer.innerHTML = `<div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 text-center">No comments submitted yet. Sarah Ashraf's notes will appear here in real time.</div>`;
-        return;
-      }
-
-      listContainer.innerHTML = stored.map(c => `
-        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-amber-400 font-mono text-xs">${c.client}</span>
-            <span class="text-[10px] text-slate-500 font-mono">${c.formattedDate || c.timestamp}</span>
-          </div>
-          <div class="text-[11px] font-semibold text-blue-300">Section: ${c.section}</div>
-          <p class="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">${c.text}</p>
-        </div>
-      `).join('');
-    }
-
-    function clearAllComments() {
-      if (confirm('Clear all comments from Sarah Ashraf?')) {
-        localStorage.removeItem('dic_mdi_comments');
-        renderAdminComments();
-      }
-    }
-
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeInquiryModal();
         closeConfirmationModal();
         closeFeedbackModal();
-        closeAdminModal();
       }
     });
 
@@ -3785,9 +3593,6 @@
       initScrollEngine();
       attachScrollerHintAnimation('#tabs-nav');
       checkWelcomeModal();
-      if (window.location.hash === '#admin') {
-        setTimeout(openAdminModal, 500);
-      }
     }
 
     if (document.readyState === 'loading') {

@@ -1403,11 +1403,11 @@
 
       <div class="space-y-1.5">
         <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 inline-block" id="confirm-pill">
-          REQUEST DISPATCHED • تم استلام الطلب
+          ONE LAST STEP
         </span>
-        <h4 class="text-xl font-extrabold text-white" id="confirm-title">Production Coordination Logged</h4>
+        <h4 class="text-xl font-extrabold text-white" id="confirm-title">Press Send in WhatsApp</h4>
         <p class="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto" id="confirm-desc">
-          Dubai in Cairo LLC production producers and dedicated Account Manager will coordinate with OneBank to finalize call sheets, shoot dates, and studio reservations.
+          Your request is written and ready in WhatsApp. Once you send it, Dubai in Cairo LLC production producers and dedicated Account Manager will coordinate with OneBank to finalize call sheets, shoot dates, and studio reservations.
         </p>
       </div>
 
@@ -2125,7 +2125,15 @@
       modal?.classList.remove('flex');
     }
 
+    // Opens WhatsApp with the message written; the client presses send there.
+    const TEAM_WHATSAPP = '966595979064';
+    function openWhatsApp(message) {
+      window.open(`https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    }
+
     function submitInquiry() {
+      const field = (id) => (document.getElementById(id)?.value || '').trim();
+      openWhatsApp(`Hello Abdalla, consultation request for quotation DIC-MDI-2026:\nFrom: ${field('modal-contact')}\nVenue: ${field('modal-venue')}\nPriorities: ${field('modal-notes')}`);
       closeInquiryModal();
       const confirmModal = document.getElementById('confirmation-modal');
       if (confirmModal) {

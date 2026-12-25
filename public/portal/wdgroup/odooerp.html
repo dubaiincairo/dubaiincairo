@@ -200,7 +200,7 @@
             <span class="text-slate-300">1080p byte-range streaming enabled with timeline scrubber &amp; playback speed controls.</span>
           </div>
           <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-            <a id="player-download-btn" href="https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.01.mp4" download="WD-Group-Odoo-Video-01.mp4" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Download MP4 for offline viewing">
+            <a id="player-download-btn" href="/api/video?id=1" download="WD-Group-Odoo-Video-01.mp4" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Download MP4 for offline viewing">
               <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               <span>Download MP4</span>
             </a>
@@ -219,8 +219,8 @@
             playsinline 
             preload="metadata"
             class="absolute top-0 left-0 w-full h-full object-contain bg-black"
-            src="https://tblfnxaedhmwydjqngnb.supabase.co/storage/v1/object/public/portal-videos/odoo-video-01.mp4">
-            <source src="https://tblfnxaedhmwydjqngnb.supabase.co/storage/v1/object/public/portal-videos/odoo-video-01.mp4" type="video/mp4">
+            src="/api/video?id=1">
+            <source src="/api/video?id=1" type="video/mp4">
             Your browser does not support HTML5 video streaming.
           </video>
         </div>
@@ -677,19 +677,19 @@
 
   <script>
     const videoDownloadUrls = {
-      1: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.01.mp4",
-      2: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.02.mp4",
-      3: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.03.mp4",
-      4: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.04.mp4",
-      5: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.05.mp4",
-      6: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.06.mp4",
-      7: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.07.mp4",
-      8: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.08.mp4",
-      9: "https://github.com/dubaiincairo/dubaiincairobylovable/releases/download/v-odoo-training-videos/Odoo.s.Video.09.mp4"
+      1: "/api/video?id=1",
+      2: "/api/video?id=2",
+      3: "/api/video?id=3",
+      4: "/api/video?id=4",
+      5: "/api/video?id=5",
+      6: "/api/video?id=6",
+      7: "/api/video?id=7",
+      8: "/api/video?id=8",
+      9: "/api/video?id=9"
     };
 
     const videoStreamingUrls = {
-      1: "https://tblfnxaedhmwydjqngnb.supabase.co/storage/v1/object/public/portal-videos/odoo-video-01.mp4",
+      1: "/api/video?id=1",
       2: "/api/video?id=2",
       3: "/api/video?id=3",
       4: "/api/video?id=4",
