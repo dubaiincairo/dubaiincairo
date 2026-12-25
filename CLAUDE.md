@@ -4,39 +4,44 @@
 
 This repo uses **two long-lived branches** — no feature branches:
 
-- **`main`** — what's live on production (`dubaiincairo.com`). Vercel auto-deploys every push.
-- **`staging`** — the integration branch. All work-in-progress lands here first. Vercel auto-generates a stable preview URL from it.
+- **`live`** — what's live on production (`dubaiincairo.com`). Vercel auto-deploys every push. It is also the
+  repository's default branch.
+- **`test`** — the integration branch. All work-in-progress lands here first. Vercel shows it on
+  `test.dubaiincairo.com` (asks for a Vercel login).
+
+They were called `main` and `staging` until 25 Dec 2026. Never create branches with the old names again. An older
+clone has to be moved over once: `git fetch --prune origin`, then work on `test`.
 
 ## Rules for any Claude Code session
 
-**Always work on `staging`.** Never create a new feature branch like `claude/something-XYZ`.
+**Always work on `test`.** Never create a new feature branch like `claude/something-XYZ`.
 Concretely, at the start of every session run:
 
 ```bash
-git checkout staging
-git pull origin staging
+git checkout test
+git pull origin test
 ```
 
-…then make changes, commit, and push to `staging`. Stop there **unless the owner explicitly asks for the
+…then make changes, commit, and push to `test`. Stop there **unless the owner explicitly asks for the
 merge** in the conversation ("merge it", "deploy to production", or equally explicit words). A request to make a
 change is not a request to publish it. When the owner asks, Claude may merge (rule granted by the owner, 5 Nov 2026):
 
-1. Check that `staging` holds only the intended commits: `git log --oneline origin/main..origin/staging`.
-   If `staging` is behind `main`, fast-forward it to `main` before committing (never force-push over others' work).
-2. Confirm the Vercel preview of `staging` is READY.
-3. Open a PR `staging` → `main` and merge it with a **merge commit** (not squash/rebase).
+1. Check that `test` holds only the intended commits: `git log --oneline origin/live..origin/test`.
+   If `test` is behind `live`, fast-forward it to `live` before committing (never force-push over others' work).
+2. Confirm the Vercel preview of `test` is READY.
+3. Open a PR `test` → `live` and merge it with a **merge commit** (not squash/rebase).
 4. Wait for the production deployment, then verify the change on https://dubaiincairo.com and report the result.
 
 If multiple Claude Code sessions run in parallel and the push fails because the
-remote moved, `git pull --rebase origin staging` then push again. Resolve any
+remote moved, `git pull --rebase origin test` then push again. Resolve any
 conflicts locally before pushing.
 
 ## Ship to production
 
-1. Owner reviews the staging preview URL.
-2. When happy, owner clicks **"Sync branch"** or opens a PR from `staging` → `main` on GitHub and merges it —
+1. Owner reviews https://test.dubaiincairo.com.
+2. When happy, owner clicks **"Sync branch"** or opens a PR from `test` → `live` on GitHub and merges it —
    or tells Claude "merge it" and Claude does steps 1–4 above.
-3. Vercel rebuilds `main` → production updates in ~1–2 min.
+3. Vercel rebuilds `live` → production updates in ~1–2 min.
 
 ## CMS / Supabase
 
@@ -91,7 +96,7 @@ only as hashes in `server/portalCodes.ts`; make one with
 
 ## Things to avoid
 
-- Don't push to `main` directly — always go through `staging` and a PR (merged only on the owner's explicit words).
+- Don't push to `live` directly — always go through `test` and a PR (merged only on the owner's explicit words).
 - Don't create new long-lived branches.
 - Don't introduce magic-number durations/easings in motion code — use the `MOTION` tokens in `src/lib/animations.ts`.
 - Don't commit `package-lock.json` changes unless dependencies were intentionally added/removed in the same commit.
