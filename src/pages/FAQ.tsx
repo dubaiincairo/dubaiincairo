@@ -55,7 +55,7 @@ const CATEGORIES = [
       },
       {
         q: "Is Dubai in Cairo a legally registered company?",
-        a: "Yes, fully and transparently. We operate as Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC, registered under Commercial Registration No. 163772 issued by the General Authority for Investment and Free Zones in Cairo.\n\nOur licensed activities cover digital marketing services, e-commerce facilitation, and telecommunications. We are members of the Information Technology Industry Chamber under No. 4568, hold Tax Registration No. 625-626-168, and operate from 100 Al-Mirghany Street, First Abu Dhabi Bank Building, 4th Floor, Heliopolis, Cairo.\n\nEvery detail is provided on request, because trust starts with paperwork.",
+        a: "Yes, fully and transparently. We operate as Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC, registered under Commercial Registration No. 162772 issued by the General Authority for Investment and Free Zones in Cairo.\n\nOur licensed activities cover digital marketing services, e-commerce facilitation, and telecommunications. We are members of the Information Technology Industry Chamber under No. 4568, hold Tax Registration No. 625-626-168, and operate from 100 Al-Mirghany Street, First Abu Dhabi Bank Building, 4th Floor, Heliopolis, Cairo.\n\nEvery detail is provided on request, because trust starts with paperwork.",
       },
     ],
   },
