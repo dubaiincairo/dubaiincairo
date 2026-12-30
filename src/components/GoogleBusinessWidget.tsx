@@ -45,7 +45,7 @@ const GoogleBusinessWidget = () => {
   const legalSubtitle   = get("legal_subtitle",        "Registered, Licensed & Ready to Operate");
   const companyName     = get("legal_company_name",    "Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC");
   const legalRegLabel   = get("legal_reg_label",       "Commercial Registration");
-  const legalReg        = get("legal_reg",             "163772");
+  const legalReg        = get("legal_reg",             "162772");
   const legalMembLabel  = get("legal_membership_label","Chamber of IT & Telecom.");
   const legalMemb       = get("legal_membership",      "4568");
   const legalTaxLabel   = get("legal_tax_label",       "Tax Registration");

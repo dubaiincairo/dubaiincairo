@@ -129,7 +129,7 @@ export const contentRegistry: ContentField[] = [
   { section: "legal", key: "legal_company_name", label: "Company Name", defaultValue: "Dubai in Cairo for Digital Marketing & eBusiness Solutions LLC" },
   { section: "legal", key: "legal_company_type", label: "Company Type", defaultValue: "A Limited Liability Company" },
   { section: "legal", key: "legal_reg_label", label: "Registration Label", defaultValue: "Commercial Registration" },
-  { section: "legal", key: "legal_reg", label: "Registration Number", defaultValue: "163772" },
+  { section: "legal", key: "legal_reg", label: "Registration Number", defaultValue: "162772" },
   { section: "legal", key: "legal_membership_label", label: "Membership Label", defaultValue: "Membership No." },
   { section: "legal", key: "legal_membership", label: "Membership Number", defaultValue: "4568" },
   { section: "legal", key: "legal_tax_label", label: "Tax Label", defaultValue: "Tax Registration" },
