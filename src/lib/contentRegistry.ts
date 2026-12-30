@@ -136,7 +136,7 @@ export const contentRegistry: ContentField[] = [
   { section: "legal", key: "legal_tax", label: "Tax Number", defaultValue: "168-626-168" },
   { section: "legal", key: "legal_sector_label", label: "Sector Label", defaultValue: "Sector" },
   { section: "legal", key: "legal_sector", label: "Sector Value", defaultValue: "IT & Telecom" },
-  { section: "legal", key: "legal_address", label: "Address", defaultValue: "100 Al-Mirghany Street, Abu Dhabi Bank Building, 1st Floor, Heliopolis, Cairo" },
+  { section: "legal", key: "legal_address", label: "Address", defaultValue: "100 Al-Mirghany Street, Abu Dhabi Bank Building, 4th Floor, Heliopolis, Cairo" },
 
   // ── Contact ──
   { section: "contact", key: "contact_subtitle", label: "Section Subtitle", defaultValue: "Get Started" },
